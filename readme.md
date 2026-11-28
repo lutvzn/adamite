@@ -53,14 +53,17 @@ Adamite uses its own logo, a faceted bipyramid, instead of Anatase's in the laun
 
 `fastfetch` also shows its labels in the logo's turquoise instead of yellow. To change that, copy `/etc/xdg/fastfetch/config.jsonc` to `~/.config/fastfetch/` and edit `display.color`.
 
-The early boot splash can still show Anatase's logo, since the initramfs isn't rebuilt. Anatase's wallpapers, themes and theme previews are unchanged. The wordmark's lettering is outlined from [Cantarell](https://gitlab.gnome.org/GNOME/cantarell-fonts) (OFL).
+The early boot splash can still show Anatase's logo, since the initramfs isn't rebuilt. Anatase's wallpapers, themes and theme previews are unchanged; Adamite's own Plasma themes come on top (see [Colours](#colours)). The wordmark's lettering is outlined from [Cantarell](https://gitlab.gnome.org/GNOME/cantarell-fonts) (OFL).
 
 ## Colours
 
 Adamite's accent colour is the logo's turquoise, `#40e0d0`, with the darker `#0c6e66` on light backgrounds:
 
+- **Plasma:** two global themes, Adamite and Adamite Light, with their own colour schemes based on Breeze's. Adamite (dark) is the default, in place of Anatase's gold theme and accent. Anatase's themes are still there in System Settings. If you never picked a theme yourself, Plasma switches to Adamite at your next login, and back to Anatase's if you return to stock Anatase.
 - **Hyprland, niri, Sway and labwc:** turquoise borders and highlights in Adamite's default configs.
 - **Noctalia:** an "Adamite" palette (dark and light). Noctalia has no system-wide config, so it's copied to `~/.config/noctalia` at login if that folder is missing or empty. If you already have one, run `mkdir -p ~/.config/noctalia/palettes && cp /usr/share/adamite/noctalia/palettes/Adamite.json ~/.config/noctalia/palettes/` and choose the custom palette in Noctalia's settings.
+
+If you pick an Adamite theme in Plasma yourself and later switch back to stock Anatase, choose another theme there, since Anatase doesn't have Adamite's.
 
 ## Homebrew (brew-proxy)
 
@@ -85,7 +88,7 @@ Adamite also ships:
 
 ## Noctalia, Hyprland, niri, Sway and labwc
 
-Adamite adds four sessions next to Plasma in the login screen: Hyprland, niri, Sway and labwc, all running the [Noctalia](https://noctalia.dev) shell. Plasma stays the default and is unchanged.
+Adamite adds four sessions next to Plasma in the login screen: Hyprland, niri, Sway and labwc, all running the [Noctalia](https://noctalia.dev) shell. Plasma stays the default session.
 
 - Noctalia, niri, xwayland-satellite, Sway, labwc and xdg-desktop-portal-wlr (screen sharing and screenshots under Sway and labwc) come from the Fedora repos. Sway and labwc reuse the wlroots library that's already in the image, so together they add about 2 MB.
 - Hyprland, its libraries, xdg-desktop-portal-hyprland (screen sharing and screenshots under Hyprland) and hyprland-guiutils (its dialogs and run prompt) aren't in Fedora. They come from [lutvzn/adamite-pkgs](https://github.com/lutvzn/adamite-pkgs), which builds them from pinned upstream sources on GitHub Actions. The image checks them against that repo's key in [`keys/`](./keys/) instead of using someone else's COPR. That build leaves out hyprpm (plugins) and Hyprland's 48 MB of default wallpapers.

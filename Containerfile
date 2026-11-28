@@ -172,6 +172,20 @@ RUN --mount=type=bind,source=keys/lutvzn-packages.gpg,target=/tmp/lutvzn-package
 # the early boot splash can still show Anatase's logo. Sources are in res/branding.
 COPY files/branding/ /
 
+# Adamite's turquoise Plasma themes (dark and light) with their colour schemes, based on
+# Breeze's. They sit next to Anatase's themes, which stay as they are, but are the default.
+# Anatase's default accent has to go too, since Plasma tints every theme with it. The greps
+# fail the build if Anatase changes these defaults, so this gets rechecked.
+COPY files/plasma/ /
+RUN f=/usr/share/kde-settings/kde-profile/default/xdg/kdeglobals && \
+    sed -i -e '/^AccentColor=/d' \
+        -e 's/^ColorScheme=AnataseDark$/ColorScheme=AdamiteDark/' \
+        -e '/LookAndFeel/s/=org\.anatase\.anatase/=org.adamite.adamite/' "$f" && \
+    grep -qx 'ColorScheme=AdamiteDark' "$f" && \
+    grep -qx 'LookAndFeelPackage=org.adamite.adamite.desktop' "$f" && \
+    grep -qx 'DefaultDarkLookAndFeel=org.adamite.adamite.desktop' "$f" && \
+    grep -qx 'DefaultLightLookAndFeel=org.adamite.adamitelight.desktop' "$f"
+
 # Fastfetch labels in the logo's turquoise instead of yellow.
 RUN sed -i -E 's/"(keys|title)": "@3"/"\1": "38;2;64;224;208"/' /etc/xdg/fastfetch/config.jsonc
 

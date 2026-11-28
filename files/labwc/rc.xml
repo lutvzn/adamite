@@ -5,7 +5,7 @@
 
   It is labwc 0.20's example rc.xml (/usr/share/doc/labwc/rc.xml) with these
   changes for Adamite:
-  - the Noctalia theme, once its Labwc template is enabled
+  - turquoise colours, or Noctalia's once its Labwc template is enabled
   - Noctalia's launcher on Super, and its lock screen on Super+L
   - volume, brightness and media keys and screenshots use Noctalia
   labwc's own default keybinds stay on, with foot as the terminal (Super+Enter).
@@ -16,7 +16,8 @@
 
   <theme>
     <!-- Noctalia installs this theme once its Labwc template is enabled. Until
-         then, labwc uses its built-in theme. Run `labwc -r` to apply it. -->
+         then, labwc uses Adamite's turquoise one of the same name in
+         /usr/share/themes. Run `labwc -r` to apply Noctalia's. -->
     <name>noctalia</name>
     <cornerRadius>8</cornerRadius>
     <font name="sans" size="10" />

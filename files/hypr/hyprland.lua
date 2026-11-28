@@ -5,7 +5,7 @@
 -- - foot as the terminal and Noctalia's launcher as the menu
 -- - KWallet unlocked with your login password at startup, as Plasma does
 -- - volume, brightness and media keys, screenshots on Print and the exit bind use Noctalia
--- - Noctalia's colours, once its Hyprland template is enabled
+-- - turquoise borders, or Noctalia's colours once its Hyprland template is enabled
 -- noctalia.service starts Noctalia itself, so don't start it here.
 
 -- This is an example Hyprland Lua config file.
@@ -107,7 +107,7 @@ hl.config({
         border_size = 2,
 
         col = {
-            active_border   = { colors = {"rgba(33ccffee)", "rgba(00ff99ee)"}, angle = 45 },
+            active_border   = "rgba(40e0d0ee)",
             inactive_border = "rgba(595959aa)",
         },
 
@@ -118,6 +118,20 @@ hl.config({
         allow_tearing = false,
 
         layout = "dwindle",
+    },
+
+    -- Window groups are yellow by default
+    group = {
+        col = {
+            border_active   = "rgba(40e0d0ee)",
+            border_inactive = "rgba(595959aa)",
+        },
+        groupbar = {
+            col = {
+                active   = "rgba(0c6e66ee)",
+                inactive = "rgba(595959aa)",
+            },
+        },
     },
 
     decoration = {

@@ -5,6 +5,7 @@
 // - foot as the terminal, Noctalia's launcher and lock screen
 // - KWallet unlocked with your login password at startup, as Plasma does
 // - volume, brightness and media keys use Noctalia
+// - turquoise focus ring and highlights
 // - no waybar: noctalia.service starts Noctalia with niri, so don't start it here
 
 // This config is in the KDL format: https://kdl.dev
@@ -176,7 +177,7 @@ layout {
         // - CSS-like notation: "rgb(255, 127, 0)", rgba(), hsl() and a few others.
 
         // Color of the ring on the active monitor.
-        active-color "#7fc8ff"
+        active-color "#40e0d0"
 
         // Color of the ring on inactive monitors.
         //
@@ -207,7 +208,7 @@ layout {
         off
 
         width 4
-        active-color "#ffc87f"
+        active-color "#40e0d0"
         inactive-color "#505050"
 
         // Color of the border around windows that request your attention.
@@ -258,6 +259,11 @@ layout {
         color "#0007"
     }
 
+    // Where a window lands when you drag it.
+    insert-hint {
+        color "#40e0d080"
+    }
+
     // Struts shrink the area occupied by windows, similarly to layer-shell panels.
     // You can think of them as a kind of outer gaps. They are set in logical pixels.
     // Left and right struts will cause the next window to the side to always be visible.
@@ -282,6 +288,13 @@ spawn-at-startup "/usr/libexec/pam_kwallet_init"
 
 // To run a shell command (with variables, pipes, etc.), use spawn-sh-at-startup:
 // spawn-sh-at-startup "qs -c ~/source/qs/MyAwesomeShell"
+
+// The selected window in the Alt-Tab switcher.
+recent-windows {
+    highlight {
+        active-color "#40e0d0"
+    }
+}
 
 hotkey-overlay {
     // Uncomment this line to disable the "Important Hotkeys" pop-up at startup.

@@ -1,0 +1,6 @@
+# Adamite's default Noctalia colours, copied here on your first login. This copy is
+# yours to edit; image updates don't change it. Changes you make in Noctalia's settings
+# are saved elsewhere and win over this file.
+[theme]
+source = "custom"
+custom_palette = "Adamite"

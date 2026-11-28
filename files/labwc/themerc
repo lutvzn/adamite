@@ -1,0 +1,14 @@
+# Adamite's turquoise labwc colours, used until Noctalia's Labwc template writes
+# ~/.local/share/themes/noctalia, which comes first. Anything not set here is labwc's
+# default; see /usr/share/doc/labwc/themerc.
+window.active.border.color: #40e0d0
+window.active.title.bg.color: #0c6e66
+window.active.label.text.color: #ffffff
+window.active.button.unpressed.image.color: #ffffff
+menu.border.color: #40e0d0
+menu.items.active.bg.color: #0c6e66
+menu.items.active.text.color: #ffffff
+menu.title.bg.color: #0c6e66
+menu.title.text.color: #ffffff
+osd.border.color: #40e0d0
+osd.window-switcher.style-classic.item.active.border.color: #40e0d0

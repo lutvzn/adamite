@@ -55,6 +55,13 @@ Adamite uses its own logo, a faceted bipyramid, instead of Anatase's in the laun
 
 The early boot splash can still show Anatase's logo, since the initramfs isn't rebuilt. Anatase's wallpapers, themes and theme previews are unchanged. The wordmark's lettering is outlined from [Cantarell](https://gitlab.gnome.org/GNOME/cantarell-fonts) (OFL).
 
+## Colours
+
+Adamite's accent colour is the logo's turquoise, `#40e0d0`, with the darker `#0c6e66` on light backgrounds:
+
+- **Hyprland, niri, Sway and labwc:** turquoise borders and highlights in Adamite's default configs.
+- **Noctalia:** an "Adamite" palette (dark and light). Noctalia has no system-wide config, so it's copied to `~/.config/noctalia` at login if that folder is missing or empty. If you already have one, run `mkdir -p ~/.config/noctalia/palettes && cp /usr/share/adamite/noctalia/palettes/Adamite.json ~/.config/noctalia/palettes/` and choose the custom palette in Noctalia's settings.
+
 ## Homebrew (brew-proxy)
 
 Adamite ships [Homebrew](https://brew.sh/) with [brew-proxy](https://codeberg.org/HastD/brew-proxy), set up the same way as [secureblue](https://secureblue.dev). The packages come from secureblue's COPR and are checked against its pinned signing key in [`keys/`](./keys/).
@@ -94,7 +101,7 @@ Each session starts with Adamite's default config: [`/etc/xdg/hypr/hyprland.lua`
 - KWallet unlocks with your login password, as in Plasma, so Brave and other apps find their saved passwords.
 - Volume, brightness and media keys, screenshots and locking go through Noctalia.
 - Sway has no swaybar and no default wallpaper, since Noctalia provides both. Super+Shift+E opens Noctalia's session menu instead of Sway's exit prompt.
-- In Hyprland, Sway and labwc, Noctalia's colours apply once you enable that compositor's template in Noctalia's settings. Sway picks them up on reload (Super+Shift+C) and labwc after `labwc -r`.
+- Borders and highlights are turquoise (see [Colours](#colours)). In Hyprland, Sway and labwc, Noctalia's colours apply instead once you enable that compositor's template in Noctalia's settings. Sway picks them up on reload (Super+Shift+C) and labwc after `labwc -r`.
 
 To customize them, copy them to `~/.config/hypr/hyprland.lua`, `~/.config/niri/config.kdl`, `~/.config/sway/config` or `~/.config/labwc/` and edit the copy. From then on, image updates no longer change your config. labwc looks up `rc.xml` and `autostart` separately, so copying only `rc.xml` keeps Adamite's autostart. When a compositor is updated, compare your copy with the new default, since config formats change between releases.
 

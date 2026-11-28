@@ -92,11 +92,16 @@ RUN --mount=type=bind,source=keys/netbird.gpg,target=/tmp/netbird.gpg \
 # that starts XDG autostart (niri, Hyprland), where its hidden window gets tiled and
 # takes up half the screen. A drop-in in /usr limits it to Plasma without touching
 # Anatase's /etc entry.
+# Noctalia has no system-wide config, so a user tmpfiles rule copies Adamite's turquoise
+# palette to ~/.config/noctalia at login, if that's missing or empty.
 COPY files/noctalia.service /usr/lib/systemd/user/noctalia.service
 COPY files/xwaylandvideobridge-plasma-only.conf \
      /usr/lib/systemd/user/app-org.kde.xwaylandvideobridge@autostart.service.d/plasma-only.conf
 COPY files/hypr/hyprland.lua /etc/xdg/hypr/hyprland.lua
 COPY files/niri/config.kdl /etc/niri/config.kdl
+COPY files/noctalia/config.toml /usr/share/adamite/noctalia/config.toml
+COPY files/noctalia/palettes/ /usr/share/adamite/noctalia/palettes/
+COPY files/noctalia/adamite-noctalia.conf /usr/share/user-tmpfiles.d/adamite-noctalia.conf
 RUN --mount=type=bind,source=keys/lutvzn-packages.gpg,target=/tmp/lutvzn-packages.gpg \
     dnf -y install --setopt=install_weak_deps=False \
         --repofrompath='lutvzn,https://lutvzn.github.io/adamite-pkgs/fedora/$releasever/$basearch/' \
@@ -115,7 +120,8 @@ RUN --mount=type=bind,source=keys/lutvzn-packages.gpg,target=/tmp/lutvzn-package
 # upstream one pulls in swaybg and 5 MB of wallpapers). Neither it nor Fedora's labwc
 # ships a login screen entry, so ship those too.
 # The default configs are set up for foot, Noctalia and KWallet, and start Noctalia
-# themselves. They're copied after the install, since sway-config-minimal owns
+# themselves. labwc's turquoise theme is named noctalia so Noctalia's own takes over once
+# its Labwc template is enabled. They're copied after the install, since sway-config-minimal owns
 # /etc/sway/config. Sway and labwc only use them while ~/.config/sway/config or
 # ~/.config/labwc/rc.xml and autostart are missing. They are based on Sway 1.12's and
 # labwc 0.20's defaults; recheck them on upgrades.
@@ -125,6 +131,7 @@ COPY files/wayland-sessions/sway.desktop files/wayland-sessions/labwc.desktop \
      /usr/share/wayland-sessions/
 COPY files/sway/config /etc/sway/config
 COPY files/labwc/rc.xml files/labwc/autostart /etc/xdg/labwc/
+COPY files/labwc/themerc /usr/share/themes/noctalia/openbox-3/themerc
 
 # Small Wayland tools for the non-Plasma sessions, from Fedora (about 4 MB together).
 # Some fill gaps Noctalia doesn't cover: command-line clipboard (wl-clipboard), display

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Hexagonal crystal lattice of atoms and bonds -->
+  <g stroke="#26C2B3" stroke-width="10" stroke-linecap="round" fill="none">
+    <polygon points="128,32 211.1,80 211.1,176 128,224 44.9,176 44.9,80" stroke-linejoin="round"/>
+    <path d="M128,128 L128,32 M128,128 L211.1,80 M128,128 L211.1,176 M128,128 L128,224 M128,128 L44.9,176 M128,128 L44.9,80"/>
+  </g>
+  <g fill="#40E0D0">
+    <circle cx="128" cy="32" r="17"/>
+    <circle cx="211.1" cy="80" r="17"/>
+    <circle cx="211.1" cy="176" r="17"/>
+    <circle cx="128" cy="224" r="17"/>
+    <circle cx="44.9" cy="176" r="17"/>
+    <circle cx="44.9" cy="80" r="17"/>
+  </g>
+  <circle cx="128" cy="128" r="26" fill="#0C6E66"/>
+  <circle cx="128" cy="128" r="14" fill="#8EF1E6"/>
+</svg>

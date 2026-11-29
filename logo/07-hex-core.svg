@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Hexagon frame around a diamond core -->
+  <path fill="#149A8D" fill-rule="evenodd" d="M32,2 L58,17 L58,47 L32,62 L6,47 L6,17 Z M32,11 L50.2,21.5 L50.2,42.5 L32,53 L13.8,42.5 L13.8,21.5 Z"/>
+  <path fill="#2CCFC0" d="M32,18 L43,32 L32,46 L21,32 Z"/>
+</svg>

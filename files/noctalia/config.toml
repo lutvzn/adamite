@@ -1,6 +1,31 @@
-# Adamite's default Noctalia colours, copied here on your first login. This copy is
-# yours to edit; image updates don't change it. Changes you make in Noctalia's settings
-# are saved elsewhere and win over this file.
+# Adamite's default Noctalia look, copied here on your first login. This copy is yours
+# to edit; image updates don't change it. Changes you make in Noctalia's settings are
+# saved elsewhere and win over this file.
+#
+# It matches Adamite's Hyprland, niri, Sway and labwc defaults: 10 px gaps, 12 px
+# corners and the turquoise palette in palettes/Adamite.json.
+
 [theme]
 source = "custom"
 custom_palette = "Adamite"
+
+# Scarlet Tree's night version, as in Plasma
+[wallpaper.default]
+path = "/usr/share/wallpapers/ScarletTree/contents/images_dark/5120x2880.png"
+
+# A floating bar that lines up with the windows
+[bar.default]
+margin_edge = 10
+margin_ends = 10
+radius = 12
+radius_top_left = 12
+radius_top_right = 12
+radius_bottom_left = 12
+radius_bottom_right = 12
+concave_edge_corners = false
+thickness = 36
+background_opacity = 0.95
+border_width = 0.0
+
+[widget.media]
+hide_when_no_media = true

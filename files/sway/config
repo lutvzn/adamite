@@ -8,7 +8,8 @@
 # - the session's environment handed to systemd and D-Bus, so the screen
 #   sharing portal can find Sway
 # - volume, brightness and media keys, screenshots and the exit bind use Noctalia
-# - turquoise window borders, or Noctalia's colours once its Sway template is enabled
+# - gaps that match Noctalia, and thin turquoise window borders, or Noctalia's
+#   colours once its Sway template is enabled
 # - no swaybar or default wallpaper: Noctalia replaces both
 
 # Default config for sway
@@ -251,9 +252,18 @@ bindsym $mod+r mode "resize"
 #
 # Noctalia is the bar, so swaybar isn't started.
 
-# Turquoise window colours
+# Same gaps and borders as Noctalia and the other sessions. Titles only show for
+# tabbed and stacked windows.
+gaps inner 10
+default_border pixel 2
+default_floating_border pixel 2
+font pango:sans 10
+
 # class                 border  backgr. text    indicator child_border
-client.focused          #40e0d0 #0c6e66 #ffffff #8ef1e6   #40e0d0
+client.focused          #40e0d0 #1e2524 #40e0d0 #8ef1e6   #40e0d0
+client.focused_inactive #2b3432 #121716 #bec9c6 #2b3432   #2b3432
+client.unfocused        #2b3432 #121716 #899390 #2b3432   #2b3432
+client.urgent           #ffb4ab #121716 #ffb4ab #ffb4ab   #ffb4ab
 
 include /etc/sway/config.d/*
 

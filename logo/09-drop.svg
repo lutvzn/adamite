@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Two-tone drop -->
+  <path fill="#2CCFC0" d="M32,3 C24,15 11,27 11,40 A21,21 0 0 0 32,61 Z"/>
+  <path fill="#149A8D" d="M32,3 C40,15 53,27 53,40 A21,21 0 0 1 32,61 Z"/>
+</svg>

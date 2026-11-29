@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Low-poly turquoise water drop -->
+  <polygon points="128,164 80,86 128,14" fill="#8EF1E6"/>
+  <polygon points="128,164 128,14 176,86" fill="#40E0D0"/>
+  <polygon points="128,164 176,86 204,150" fill="#26C2B3"/>
+  <polygon points="128,164 204,150 190,204" fill="#149A8D"/>
+  <polygon points="128,164 190,204 128,242" fill="#0C6E66"/>
+  <polygon points="128,164 128,242 66,204" fill="#149A8D"/>
+  <polygon points="128,164 66,204 52,150" fill="#26C2B3"/>
+  <polygon points="128,164 52,150 80,86" fill="#40E0D0"/>
+</svg>

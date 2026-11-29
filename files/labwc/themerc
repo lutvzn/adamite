@@ -1,14 +1,34 @@
-# Adamite's turquoise labwc colours, used until Noctalia's Labwc template writes
+# Adamite's dark turquoise labwc colours, used until Noctalia's Labwc template writes
 # ~/.local/share/themes/noctalia, which comes first. Anything not set here is labwc's
 # default; see /usr/share/doc/labwc/themerc.
+border.width: 2
+window.titlebar.padding.width: 6
+window.titlebar.padding.height: 2
 window.active.border.color: #40e0d0
-window.active.title.bg.color: #0c6e66
-window.active.label.text.color: #ffffff
-window.active.button.unpressed.image.color: #ffffff
-menu.border.color: #40e0d0
-menu.items.active.bg.color: #0c6e66
-menu.items.active.text.color: #ffffff
-menu.title.bg.color: #0c6e66
-menu.title.text.color: #ffffff
-osd.border.color: #40e0d0
+window.inactive.border.color: #2b3432
+window.active.title.bg.color: #1e2524
+window.inactive.title.bg.color: #121716
+window.active.label.text.color: #dde4e2
+window.inactive.label.text.color: #899390
+window.label.text.justify: center
+window.button.hover.bg.color: #40e0d033
+window.button.hover.bg.corner-radius: 6
+window.active.button.unpressed.image.color: #40e0d0
+window.inactive.button.unpressed.image.color: #899390
+window.active.shadow.size: 24
+window.inactive.shadow.size: 24
+window.active.shadow.color: #00000066
+window.inactive.shadow.color: #00000066
+menu.border.color: #2b3432
+menu.items.bg.color: #121716
+menu.items.text.color: #dde4e2
+menu.items.active.bg.color: #40e0d0
+menu.items.active.text.color: #00201d
+menu.separator.color: #2b3432
+menu.title.bg.color: #1e2524
+menu.title.text.color: #40e0d0
+osd.bg.color: #121716
+osd.border.color: #2b3432
+osd.label.text.color: #dde4e2
 osd.window-switcher.style-classic.item.active.border.color: #40e0d0
+osd.window-switcher.style-thumbnail.item.active.border.color: #40e0d0

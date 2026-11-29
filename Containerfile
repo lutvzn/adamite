@@ -32,8 +32,10 @@ RUN --mount=type=bind,source=keys/secureblue-copr.gpg,target=/tmp/secureblue-cop
     systemctl enable brew-proxy-setup.service brew-proxy-fix-ownership.service \
         brew-update.timer brew-upgrade.timer
 
-# foot, a lightweight Wayland terminal, from the Fedora repos.
+# foot, a lightweight Wayland terminal, from the Fedora repos. Its default config, with
+# Adamite's colours, is copied after the install, since the package owns that file.
 RUN dnf -y install --setopt=install_weak_deps=False foot
+COPY files/foot/foot.ini /etc/xdg/foot/foot.ini
 
 # Brave Origin, Brave without the extras. It comes from Brave's RPM repo, is checked
 # against Brave's pinned release keys (DBF1 A116 C220 B8C7 164F 9823 0686 B784 2003 8257
@@ -92,8 +94,8 @@ RUN --mount=type=bind,source=keys/netbird.gpg,target=/tmp/netbird.gpg \
 # that starts XDG autostart (niri, Hyprland), where its hidden window gets tiled and
 # takes up half the screen. A drop-in in /usr limits it to Plasma without touching
 # Anatase's /etc entry.
-# Noctalia has no system-wide config, so a user tmpfiles rule copies Adamite's turquoise
-# palette to ~/.config/noctalia at login, if that's missing or empty.
+# Noctalia has no system-wide config, so a user tmpfiles rule copies Adamite's look
+# (bar, wallpaper and turquoise palette) to ~/.config/noctalia at login, if that's missing or empty.
 COPY files/noctalia.service /usr/lib/systemd/user/noctalia.service
 COPY files/xwaylandvideobridge-plasma-only.conf \
      /usr/lib/systemd/user/app-org.kde.xwaylandvideobridge@autostart.service.d/plasma-only.conf
@@ -175,7 +177,8 @@ COPY files/branding/ /
 # Adamite's turquoise Plasma themes (dark and light) with their colour schemes, based on
 # Breeze's. They sit next to Anatase's themes, which stay as they are, but are the default.
 # Anatase's default accent has to go too, since Plasma tints every theme with it. The greps
-# fail the build if Anatase changes these defaults, so this gets rechecked.
+# fail the build if Anatase changes these defaults, so this gets rechecked. The test does
+# the same for the themes' wallpaper, KDE's Scarlet Tree, which Anatase already ships.
 COPY files/plasma/ /
 RUN f=/usr/share/kde-settings/kde-profile/default/xdg/kdeglobals && \
     sed -i -e '/^AccentColor=/d' \
@@ -184,7 +187,17 @@ RUN f=/usr/share/kde-settings/kde-profile/default/xdg/kdeglobals && \
     grep -qx 'ColorScheme=AdamiteDark' "$f" && \
     grep -qx 'LookAndFeelPackage=org.adamite.adamite.desktop' "$f" && \
     grep -qx 'DefaultDarkLookAndFeel=org.adamite.adamite.desktop' "$f" && \
-    grep -qx 'DefaultLightLookAndFeel=org.adamite.adamitelight.desktop' "$f"
+    grep -qx 'DefaultLightLookAndFeel=org.adamite.adamitelight.desktop' "$f" && \
+    test -d /usr/share/wallpapers/ScarletTree
+
+# Scarlet Tree on the lock and login screens too. They set their wallpaper themselves
+# instead of following the theme. The login screen's drop-ins rank below this file, so it
+# has to be edited. Its colours come from files/plasma/etc/xdg/kdeglobals.
+RUN for f in /usr/share/kde-settings/kde-profile/default/xdg/kscreenlockerrc \
+        /usr/lib/plasmalogin/defaults.conf; do \
+        sed -i 's|/usr/share/wallpapers/Fedora/|/usr/share/wallpapers/ScarletTree/|' "$f" && \
+        grep -qx 'Image=file:///usr/share/wallpapers/ScarletTree/' "$f" || exit 1; \
+    done
 
 # Fastfetch labels in the logo's turquoise instead of yellow.
 RUN sed -i -E 's/"(keys|title)": "@3"/"\1": "38;2;64;224;208"/' /etc/xdg/fastfetch/config.jsonc

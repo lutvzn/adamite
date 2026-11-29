@@ -5,7 +5,8 @@
 // - foot as the terminal, Noctalia's launcher and lock screen
 // - KWallet unlocked with your login password at startup, as Plasma does
 // - volume, brightness and media keys use Noctalia
-// - turquoise focus ring and highlights
+// - gaps, corners and shadows that match Noctalia, with thin turquoise borders
+//   instead of the focus ring, and no client-side title bars
 // - no waybar: noctalia.service starts Noctalia with niri, so don't start it here
 
 // This config is in the KDL format: https://kdl.dev
@@ -121,7 +122,7 @@ input {
 // https://niri-wm.github.io/niri/Configuration:-Layout
 layout {
     // Set gaps around windows in logical pixels.
-    gaps 16
+    gaps 10
 
     // When to center a column when changing focus, options are:
     // - "never", default behavior, focusing an off-screen column will keep at the left
@@ -166,7 +167,7 @@ layout {
     // You can change how the focus ring looks.
     focus-ring {
         // Uncomment this line to disable the focus ring.
-        // off
+        off
 
         // How many logical pixels the ring extends out from the windows.
         width 4
@@ -205,14 +206,14 @@ layout {
     border {
         // The settings are the same as for the focus ring.
         // If you enable the border, you probably want to disable the focus ring.
-        off
+        // off
 
-        width 4
+        width 2
         active-color "#40e0d0"
-        inactive-color "#505050"
+        inactive-color "#2b3432"
 
         // Color of the border around windows that request your attention.
-        urgent-color "#9b0000"
+        urgent-color "#ffb4ab"
 
         // Gradients can use a few different interpolation color spaces.
         // For example, this is a pastel rainbow gradient via in="oklch longer hue".
@@ -224,8 +225,8 @@ layout {
 
     // You can enable drop shadows for windows.
     shadow {
-        // Uncomment the next line to enable shadows.
-        // on
+        // Comment out the next line to disable shadows.
+        on
 
         // By default, the shadow draws only around its window, and not behind it.
         // Uncomment this setting to make the shadow draw behind its window.
@@ -247,16 +248,16 @@ layout {
         // pixels and match the CSS box-shadow properties.
 
         // Softness controls the shadow blur radius.
-        softness 30
+        softness 24
 
         // Spread expands the shadow.
-        spread 5
+        spread 2
 
         // Offset moves the shadow relative to the window.
-        offset x=0 y=5
+        offset x=0 y=4
 
         // You can also change the shadow color and opacity.
-        color "#0007"
+        color "#0006"
     }
 
     // Where a window lands when you drag it.
@@ -306,7 +307,7 @@ hotkey-overlay {
 // Additionally, clients will be informed that they are tiled, removing some client-side rounded corners.
 // This option will also fix border/focus ring drawing behind some semitransparent windows.
 // After enabling or disabling this, you need to restart the apps for this to take effect.
-// prefer-no-csd
+prefer-no-csd
 
 // You can change the path where screenshots are saved.
 // A ~ at the front will be expanded to the home directory.
@@ -362,9 +363,8 @@ window-rule {
     // block-out-from "screencast"
 }
 
-// Example: enable rounded corners for all windows.
-// (This example rule is commented out with a "/-" in front.)
-/-window-rule {
+// Rounded corners for all windows, as in Noctalia.
+window-rule {
     geometry-corner-radius 12
     clip-to-geometry true
 }

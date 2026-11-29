@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Brilliant-cut gemstone in profile -->
+  <polygon points="24,100 76,52 128,100" fill="#8EF1E6"/>
+  <polygon points="76,52 180,52 128,100" fill="#40E0D0"/>
+  <polygon points="128,100 180,52 232,100" fill="#26C2B3"/>
+  <polygon points="24,100 76,100 128,226" fill="#40E0D0"/>
+  <polygon points="76,100 128,100 128,226" fill="#26C2B3"/>
+  <polygon points="128,100 180,100 128,226" fill="#149A8D"/>
+  <polygon points="180,100 232,100 128,226" fill="#0C6E66"/>
+</svg>

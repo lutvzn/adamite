@@ -59,9 +59,11 @@ The early boot splash can still show Anatase's logo, since the initramfs isn't r
 
 Adamite's accent colour is the logo's turquoise, `#40e0d0`, with the darker `#0c6e66` on light backgrounds:
 
-- **Plasma:** two global themes, Adamite and Adamite Light, with their own colour schemes based on Breeze's. Adamite (dark) is the default, in place of Anatase's gold theme and accent. Anatase's themes are still there in System Settings. If you never picked a theme yourself, Plasma switches to Adamite at your next login, and back to Anatase's if you return to stock Anatase.
-- **Hyprland, niri, Sway and labwc:** turquoise borders and highlights in Adamite's default configs.
-- **Noctalia:** an "Adamite" palette (dark and light). Noctalia has no system-wide config, so it's copied to `~/.config/noctalia` at login if that folder is missing or empty. If you already have one, run `mkdir -p ~/.config/noctalia/palettes && cp /usr/share/adamite/noctalia/palettes/Adamite.json ~/.config/noctalia/palettes/` and choose the custom palette in Noctalia's settings.
+- **Plasma:** two global themes, Adamite and Adamite Light, with their own colour schemes based on Breeze's. Adamite (dark) is the default, in place of Anatase's gold theme and accent. Both use KDE's Scarlet Tree wallpaper, unless you've set your own, and so do the lock and login screens. Anatase's themes are still there in System Settings. If you never picked a theme yourself, Plasma switches to Adamite at your next login, and back to Anatase's if you return to stock Anatase.
+- **Login screen:** the Adamite theme, set in `/etc/xdg/kdeglobals`. KDE apps outside Plasma use it too, unless you've saved other colours. Settings you applied to the login screen yourself still win.
+- **Hyprland, niri, Sway and labwc:** the same look in Adamite's default configs: 10 px gaps, 2 px turquoise borders around the focused window, dark grey ones around the rest, and, except in Sway, which can't draw them, 12 px rounded corners and soft shadows. Only labwc has title bars.
+- **foot:** Adamite's terminal colours, the same as in Noctalia's palette, in [`/etc/xdg/foot/foot.ini`](./files/foot/foot.ini). Your own `~/.config/foot/foot.ini` replaces it.
+- **Noctalia:** a floating bar that lines up with the windows, the Scarlet Tree wallpaper and an "Adamite" palette (dark and light). Noctalia has no system-wide config, so it's copied to `~/.config/noctalia` at login if that folder is missing or empty. If you already have one, you can switch to Adamite's with `mv ~/.config/noctalia ~/.config/noctalia.bak && cp -r /usr/share/adamite/noctalia ~/.config/noctalia`. Anything you changed in Noctalia's settings is stored in `~/.local/state/noctalia/settings.toml` and still wins.
 
 If you pick an Adamite theme in Plasma yourself and later switch back to stock Anatase, choose another theme there, since Anatase doesn't have Adamite's.
 
@@ -104,7 +106,7 @@ Each session starts with Adamite's default config: [`/etc/xdg/hypr/hyprland.lua`
 - KWallet unlocks with your login password, as in Plasma, so Brave and other apps find their saved passwords.
 - Volume, brightness and media keys, screenshots and locking go through Noctalia.
 - Sway has no swaybar and no default wallpaper, since Noctalia provides both. Super+Shift+E opens Noctalia's session menu instead of Sway's exit prompt.
-- Borders and highlights are turquoise (see [Colours](#colours)). In Hyprland, Sway and labwc, Noctalia's colours apply instead once you enable that compositor's template in Noctalia's settings. Sway picks them up on reload (Super+Shift+C) and labwc after `labwc -r`.
+- All four share one look that matches Noctalia (see [Colours](#colours)). In Hyprland, Sway and labwc, Noctalia's colours apply instead once you enable that compositor's template in Noctalia's settings. Sway picks them up on reload (Super+Shift+C) and labwc after `labwc -r`.
 
 To customize them, copy them to `~/.config/hypr/hyprland.lua`, `~/.config/niri/config.kdl`, `~/.config/sway/config` or `~/.config/labwc/` and edit the copy. From then on, image updates no longer change your config. labwc looks up `rc.xml` and `autostart` separately, so copying only `rc.xml` keeps Adamite's autostart. When a compositor is updated, compare your copy with the new default, since config formats change between releases.
 

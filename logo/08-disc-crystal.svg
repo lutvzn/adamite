@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Solid disc with a bright crystal -->
+  <circle cx="32" cy="32" r="29" fill="#149A8D"/>
+  <path fill="#2CCFC0" d="M32,9 L45,32 L32,55 L19,32 Z"/>
+</svg>

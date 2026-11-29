@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Isometric cube split into three faces -->
+  <polygon points="128,20 221.5,74 128,128 34.5,74" fill="#8EF1E6" transform="translate(128,74) scale(.92) translate(-128,-74)"/>
+  <polygon points="34.5,74 128,128 128,236 34.5,182" fill="#26C2B3" transform="translate(81.25,155) scale(.92) translate(-81.25,-155)"/>
+  <polygon points="128,128 221.5,74 221.5,182 128,236" fill="#0C6E66" transform="translate(174.75,155) scale(.92) translate(-174.75,-155)"/>
+</svg>

@@ -5,6 +5,7 @@
 -- - foot as the terminal and Noctalia's launcher as the menu
 -- - KWallet unlocked with your login password at startup, as Plasma does
 -- - volume, brightness and media keys, screenshots on Print and the exit bind use Noctalia
+-- - gaps, corners and shadows that match Noctalia, and no Hyprland wallpaper
 -- - turquoise borders, or Noctalia's colours once its Hyprland template is enabled
 -- noctalia.service starts Noctalia itself, so don't start it here.
 
@@ -102,13 +103,13 @@ hl.env("HYPRCURSOR_SIZE", "24")
 hl.config({
     general = {
         gaps_in  = 5,
-        gaps_out = 20,
+        gaps_out = 10,
 
         border_size = 2,
 
         col = {
-            active_border   = "rgba(40e0d0ee)",
-            inactive_border = "rgba(595959aa)",
+            active_border   = "rgba(40e0d0ff)",
+            inactive_border = "rgba(2b3432ff)",
         },
 
         -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
@@ -123,19 +124,19 @@ hl.config({
     -- Window groups are yellow by default
     group = {
         col = {
-            border_active   = "rgba(40e0d0ee)",
-            border_inactive = "rgba(595959aa)",
+            border_active   = "rgba(40e0d0ff)",
+            border_inactive = "rgba(2b3432ff)",
         },
         groupbar = {
             col = {
                 active   = "rgba(0c6e66ee)",
-                inactive = "rgba(595959aa)",
+                inactive = "rgba(2b3432ff)",
             },
         },
     },
 
     decoration = {
-        rounding       = 10,
+        rounding       = 12,
         rounding_power = 2,
 
         -- Change transparency of focused and unfocused windows
@@ -144,9 +145,10 @@ hl.config({
 
         shadow = {
             enabled      = true,
-            range        = 4,
+            range        = 24,
             render_power = 3,
-            color        = 0xee1a1a1a,
+            offset       = { 0, 4 },
+            color        = 0x66000000,
         },
 
         blur = {
@@ -235,8 +237,8 @@ hl.config({
 
 hl.config({
     misc = {
-        force_default_wallpaper = -1,    -- Set to 0 or 1 to disable the anime mascot wallpapers
-        disable_hyprland_logo   = false, -- If true disables the random hyprland logo / anime girl background. :(
+        force_default_wallpaper = 0,    -- Set to 0 or 1 to disable the anime mascot wallpapers
+        disable_hyprland_logo   = true, -- If true disables the random hyprland logo / anime girl background. :(
     },
 })
 

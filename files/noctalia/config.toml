@@ -2,8 +2,8 @@
 # to edit; image updates don't change it. Changes you make in Noctalia's settings are
 # saved elsewhere and win over this file.
 #
-# It matches Adamite's Hyprland, niri, Sway and labwc defaults: 10 px gaps, 12 px
-# corners and the turquoise palette in palettes/Adamite.json.
+# It matches Adamite's Hyprland, niri, Sway and labwc defaults, with the turquoise
+# palette in palettes/Adamite.json.
 
 [theme]
 source = "custom"
@@ -13,15 +13,15 @@ custom_palette = "Adamite"
 [wallpaper.default]
 path = "/usr/share/wallpapers/ScarletTree/contents/images_dark/5120x2880.png"
 
-# A floating bar that lines up with the windows
+# A bar across the full width of the screen
 [bar.default]
-margin_edge = 10
-margin_ends = 10
-radius = 12
-radius_top_left = 12
-radius_top_right = 12
-radius_bottom_left = 12
-radius_bottom_right = 12
+margin_edge = 0
+margin_ends = 0
+radius = 0
+radius_top_left = 0
+radius_top_right = 0
+radius_bottom_left = 0
+radius_bottom_right = 0
 concave_edge_corners = false
 thickness = 36
 background_opacity = 0.95

@@ -1,5 +1,5 @@
-# Adamite's theme for the login screen, which doesn't read the defaults in
-# /usr/share/kde-settings. KDE apps outside Plasma use it too.
+# Adamite's theme for the login screen and KDE apps outside Plasma.
+# The image build appends the palette entries from AdamiteDark.colors.
 [General]
 ColorScheme=AdamiteDark
 

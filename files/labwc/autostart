@@ -3,6 +3,11 @@
 # copy rc.xml. labwc hands its environment to systemd and D-Bus by itself, so the
 # screen sharing portal finds it without anything here.
 
+# labwc doesn't pass the Qt theme to D-Bus-activated apps by itself.
+if [ "${QT_QPA_PLATFORMTHEME+x}" ]; then
+    dbus-update-activation-environment --systemd QT_QPA_PLATFORMTHEME
+fi
+
 # Hand the login password to KWallet so it unlocks without asking. Plasma does this
 # through an autostart entry that other sessions don't run.
 /usr/libexec/pam_kwallet_init &

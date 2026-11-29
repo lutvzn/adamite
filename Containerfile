@@ -135,6 +135,9 @@ COPY files/sway/config /etc/sway/config
 COPY files/labwc/rc.xml files/labwc/autostart /etc/xdg/labwc/
 COPY files/labwc/themerc /usr/share/themes/noctalia/openbox-3/themerc
 
+# Let KDE apps in the four extra login sessions read the Adamite Dark palette.
+COPY files/adamite-qt-theme.sh /etc/profile.d/adamite-qt-theme.sh
+
 # Small Wayland tools for the non-Plasma sessions, from Fedora (about 4 MB together).
 # Some fill gaps Noctalia doesn't cover: command-line clipboard (wl-clipboard), display
 # setup (wlr-randr, kanshi, wdisplays) and mirroring (wl-mirror), typing from scripts
@@ -180,6 +183,10 @@ COPY files/branding/ /
 # fail the build if Anatase changes these defaults, so this gets rechecked. The test does
 # the same for the themes' wallpaper, KDE's Scarlet Tree, which Anatase already ships.
 COPY files/plasma/ /
+# KDE apps such as Dolphin read the palette entries directly, not just its name.
+RUN awk '/^\[/ { palette = /^\[Color(Effects|s):/ } palette' \
+        /usr/share/color-schemes/AdamiteDark.colors >> /etc/xdg/kdeglobals
+
 RUN f=/usr/share/kde-settings/kde-profile/default/xdg/kdeglobals && \
     sed -i -e '/^AccentColor=/d' \
         -e 's/^ColorScheme=AnataseDark$/ColorScheme=AdamiteDark/' \

@@ -60,7 +60,7 @@ The early boot splash can still show Anatase's logo, since the initramfs isn't r
 Adamite's accent colour is the logo's turquoise, `#40e0d0`, with the darker `#0c6e66` on light backgrounds:
 
 - **Plasma:** two global themes, Adamite and Adamite Light, with their own colour schemes based on Breeze's. Adamite (dark) is the default, in place of Anatase's gold theme and accent. Both use KDE's Scarlet Tree wallpaper, unless you've set your own, and so do the lock and login screens. Anatase's themes are still there in System Settings. If you never picked a theme yourself, Plasma switches to Adamite at your next login, and back to Anatase's if you return to stock Anatase.
-- **Login screen:** the Adamite theme, set in `/etc/xdg/kdeglobals`. KDE apps outside Plasma use it too, unless you've saved other colours. Settings you applied to the login screen yourself still win.
+- **Login screen:** the Adamite theme, set in `/etc/xdg/kdeglobals`. Settings you applied to the login screen yourself still win.
 - **Hyprland, niri, Sway and labwc:** the same look in Adamite's default configs: 10 px gaps, 2 px turquoise borders around the focused window, dark grey ones around the rest, and, except in Sway, which can't draw them, 12 px rounded corners and soft shadows. Only labwc has title bars.
 - **foot:** Adamite's terminal colours, the same as in Noctalia's palette, in [`/etc/xdg/foot/foot.ini`](./files/foot/foot.ini). Your own `~/.config/foot/foot.ini` replaces it.
 - **Noctalia:** a full-width bar, the Scarlet Tree wallpaper and an "Adamite" palette (dark and light). Noctalia has no system-wide config, so it's copied to `~/.config/noctalia` at login if that folder is missing or empty. If you already have one, you can switch to Adamite's with `mv ~/.config/noctalia ~/.config/noctalia.bak && cp -r /usr/share/adamite/noctalia ~/.config/noctalia`. Anything you changed in Noctalia's settings is stored in `~/.local/state/noctalia/settings.toml` and still wins.
@@ -95,6 +95,8 @@ Adamite also ships:
 ## Noctalia, Hyprland, niri, Sway and labwc
 
 Adamite adds four sessions next to Plasma in the login screen: Hyprland, niri, Sway and labwc, all running the [Noctalia](https://noctalia.dev) shell. Plasma stays the default session.
+
+KDE apps such as Dolphin use Adamite Dark by default in all four login sessions. If you've saved a different KDE colour scheme or set `QT_QPA_PLATFORMTHEME` yourself (for example, to `qt6ct`), your choice still wins.
 
 - Noctalia, niri, xwayland-satellite, Sway, labwc and xdg-desktop-portal-wlr (screen sharing and screenshots under Sway and labwc) come from the Fedora repos. Sway and labwc reuse the wlroots library that's already in the image, so together they add about 2 MB.
 - Hyprland, its libraries, xdg-desktop-portal-hyprland (screen sharing and screenshots under Hyprland) and hyprland-guiutils (its dialogs and run prompt) aren't in Fedora. They come from [lutvzn/adamite-pkgs](https://github.com/lutvzn/adamite-pkgs), which builds them from pinned upstream sources on GitHub Actions. The image checks them against that repo's key in [`keys/`](./keys/) instead of using someone else's COPR. That build leaves out hyprpm (plugins) and Hyprland's 48 MB of default wallpapers.

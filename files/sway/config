@@ -35,8 +35,8 @@ set $menu noctalia msg panel-toggle launcher
 ### Autostart
 #
 # Hand the session's environment to systemd and D-Bus, so services they start,
-# like xdg-desktop-portal-wlr for screen sharing, can reach Sway.
-exec dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP
+# like xdg-desktop-portal-wlr and D-Bus-activated Qt apps, get the right settings.
+exec dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP QT_QPA_PLATFORMTHEME
 # Hand the login password to KWallet so it unlocks without asking. Plasma does this
 # through an autostart entry that other sessions don't run.
 exec /usr/libexec/pam_kwallet_init

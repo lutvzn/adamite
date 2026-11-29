@@ -202,6 +202,9 @@ RUN for f in /usr/share/kde-settings/kde-profile/default/xdg/kscreenlockerrc \
 # Fastfetch labels in the logo's turquoise instead of yellow.
 RUN sed -i -E 's/"(keys|title)": "@3"/"\1": "38;2;64;224;208"/' /etc/xdg/fastfetch/config.jsonc
 
+# Keep Bash as the default instead of automatically switching to zsh.
+COPY files/00-adamite-bash.sh /etc/profile.d/00-adamite-bash.sh
+
 # Cleanup (leave this here)
 RUN rm -rf /var && \
     mkdir -p /var/tmp

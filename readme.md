@@ -67,6 +67,10 @@ Adamite's accent colour is the logo's turquoise, `#40e0d0`, with the darker `#0c
 
 If you pick an Adamite theme in Plasma yourself and later switch back to stock Anatase, choose another theme there, since Anatase doesn't have Adamite's.
 
+## Default shell
+
+Adamite keeps Bash as the default instead of automatically switching interactive sessions to zsh. To use Anatase's zsh prompt and aliases, run `zsh` or select it in your terminal profile. Adamite does not change your account's login shell.
+
 ## Homebrew (brew-proxy)
 
 Adamite ships [Homebrew](https://brew.sh/) with [brew-proxy](https://codeberg.org/HastD/brew-proxy), set up the same way as [secureblue](https://secureblue.dev). The packages come from secureblue's COPR and are checked against its pinned signing key in [`keys/`](./keys/).

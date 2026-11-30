@@ -66,7 +66,7 @@ jobs:
             echo "COMMIT_MATCH=$([[ "$GITHUB_SHA" == "$published_commit" ]] && echo true || echo false)"
           } >> "$GITHUB_ENV"
 
-      - name: Build and push
+      - name: Build
         # Only build on hash or version changes
         if: env.VERSION_MATCH != 'true' || env.COMMIT_MATCH != 'true'
         run: |
@@ -75,4 +75,28 @@ jobs:
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
             --tag "$IMAGE" .
-          podman push "$IMAGE"
+
+      # A separate step, so the build never sees the signing key
+      - name: Sign and push
+        if: env.VERSION_MATCH != 'true' || env.COMMIT_MATCH != 'true'
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_PASSPHRASE: ${{ secrets.SIGNING_PASSPHRASE }}
+        run: |
+          # Never push an unsigned image
+          : "${SIGNING_KEY:?add it as a repository secret, see the readme}"
+          : "${SIGNING_PASSPHRASE:?add it as a repository secret, see the readme}"
+          keys=$(mktemp -d) # Only readable by the runner user
+          trap 'rm -rf "$keys"' EXIT
+          printf '%s\n' "$SIGNING_KEY" > "$keys/key"
+          printf '%s' "$SIGNING_PASSPHRASE" > "$keys/passphrase"
+
+          # Store the signature next to the image in the registry
+          mkdir -p ~/.config/containers/registries.d
+          printf 'docker:\n  %s:\n    use-sigstore-attachments: true\n' "${IMAGE%:*}" \
+            > ~/.config/containers/registries.d/signing.yaml
+
+          podman push \
+            --sign-by-sigstore-private-key "$keys/key" \
+            --sign-passphrase-file "$keys/passphrase" \
+            "$IMAGE"

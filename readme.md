@@ -25,6 +25,15 @@ Then, customize `Containerfile` to your liking. When done, if on an Anatase syst
 ### On Github actions
 A [build.yml](./.github/workflows/build.yml) Github workflow is provided that allows you to go to your fork, select `Actions > Build Custom Image > Run Workflow`. This will build the image and upload it under `ghcr.io/<your-username>/adamite`.
 
+The workflow signs the image and stops if it has no key, so it never uploads an unsigned one. Create a key pair once, outside the repository, and store it as repository secrets:
+```bash
+umask 077; mkdir -p ~/adamite-signing && cd ~/adamite-signing
+skopeo generate-sigstore-key --output-prefix adamite
+gh secret set SIGNING_KEY -R <your-username>/adamite < adamite.private
+gh secret set SIGNING_PASSPHRASE -R <your-username>/adamite
+```
+Keep an offline backup of the private key and passphrase, and never commit the private key.
+
 Then, you can switch to it with:
 ```bash
 sudo bootc switch ghcr.io/<your-username>/adamite

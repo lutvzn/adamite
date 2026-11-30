@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+
+: "${WAYLAND_DISPLAY:?adamite-foot requires a Wayland session}"
+: "${XDG_RUNTIME_DIR:?adamite-foot requires XDG_RUNTIME_DIR}"
+
+instance=$(systemd-escape -- "$WAYLAND_DISPLAY")
+systemctl --user start "adamite-foot@$instance.socket"
+exec footclient --client-environment --app-id=foot \
+    --server-socket="$XDG_RUNTIME_DIR/adamite-foot/$instance.sock" "$@"

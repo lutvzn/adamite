@@ -1,0 +1,8 @@
+[Unit]
+Description=Adamite Foot socket for %I
+
+[Socket]
+ListenStream=%t/adamite-foot/%i.sock
+DirectoryMode=0700
+SocketMode=0600
+RemoveOnStop=yes

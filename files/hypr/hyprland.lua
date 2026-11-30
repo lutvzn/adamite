@@ -39,7 +39,7 @@ hl.monitor({
 ---------------------
 
 -- Set programs that you use
-local terminal    = "foot"
+local terminal    = "adamite-foot"
 local fileManager = "dolphin"
 local menu        = "noctalia msg panel-toggle launcher"
 

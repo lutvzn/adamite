@@ -32,10 +32,14 @@ RUN --mount=type=bind,source=keys/secureblue-copr.gpg,target=/tmp/secureblue-cop
     systemctl enable brew-proxy-setup.service brew-proxy-fix-ownership.service \
         brew-update.timer brew-upgrade.timer
 
-# foot, a lightweight Wayland terminal, from the Fedora repos. Its default config, with
-# Adamite's colours, is copied after the install, since the package owns that file.
-RUN dnf -y install --setopt=install_weak_deps=False foot
+# foot from Fedora, with Adamite's config and a launcher that starts a shared
+# server on first use. The package owns foot.ini and the menu entry.
+RUN dnf -y install --setopt=install_weak_deps=False foot && \
+    sed -i 's/^Exec=foot$/Exec=adamite-foot/' /usr/share/applications/foot.desktop && \
+    grep -qx 'Exec=adamite-foot' /usr/share/applications/foot.desktop
 COPY files/foot/foot.ini /etc/xdg/foot/foot.ini
+COPY --chmod=0755 files/foot/adamite-foot /usr/bin/adamite-foot
+COPY files/foot/adamite-foot@.socket files/foot/adamite-foot@.service /usr/lib/systemd/user/
 
 # Brave Origin, Brave without the extras. It comes from Brave's RPM repo, is checked
 # against Brave's pinned release keys (DBF1 A116 C220 B8C7 164F 9823 0686 B784 2003 8257

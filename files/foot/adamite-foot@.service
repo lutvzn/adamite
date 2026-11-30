@@ -1,0 +1,10 @@
+[Unit]
+Description=Adamite Foot server for %I
+Requires=%N.socket
+
+[Service]
+Environment=WAYLAND_DISPLAY=%I
+UnsetEnvironment=LISTEN_PID LISTEN_FDS LISTEN_FDNAMES WAYLAND_SOCKET
+NonBlocking=true
+# systemd passes the listening socket as file descriptor 3.
+ExecStart=/usr/bin/foot --server=3

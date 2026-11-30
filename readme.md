@@ -116,6 +116,8 @@ Each session starts with Adamite's default config: [`/etc/xdg/hypr/hyprland.lua`
 
 To customize them, copy them to `~/.config/hypr/hyprland.lua`, `~/.config/niri/config.kdl`, `~/.config/sway/config` or `~/.config/labwc/` and edit the copy. From then on, image updates no longer change your config. labwc looks up `rc.xml` and `autostart` separately, so copying only `rc.xml` keeps Adamite's autostart. When a compositor is updated, compare your copy with the new default, since config formats change between releases.
 
+If you copied an older niri config and don't see borders, add `on` inside its `layout` → `border` block.
+
 ## Frequently Asked Questions
 The base image does not include a "Return to Gamemode" shortcut or autologin
 settings in Handheld Daemon as they are KDE specific. You can configure your Desktop Environment to autologin to "Gamemode" instead.

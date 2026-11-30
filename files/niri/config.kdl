@@ -202,11 +202,9 @@ layout {
         // inactive-gradient from="#505050" to="#808080" angle=45 relative-to="workspace-view"
     }
 
-    // You can also add a border. It's similar to the focus ring, but always visible.
+    // Match Hyprland: draw borders around focused and unfocused windows.
     border {
-        // The settings are the same as for the focus ring.
-        // If you enable the border, you probably want to disable the focus ring.
-        // off
+        on
 
         width 2
         active-color "#40e0d0"

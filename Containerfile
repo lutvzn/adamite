@@ -110,7 +110,7 @@ COPY files/noctalia/palettes/ /usr/share/adamite/noctalia/palettes/
 COPY files/noctalia/adamite-noctalia.conf /usr/share/user-tmpfiles.d/adamite-noctalia.conf
 RUN --mount=type=bind,source=keys/lutvzn-packages.gpg,target=/tmp/lutvzn-packages.gpg \
     dnf -y install --setopt=install_weak_deps=False \
-        --repofrompath='lutvzn,https://lutvzn.github.io/adamite-pkgs/fedora/$releasever/$basearch/' \
+        --repofrompath='lutvzn,https://pkgs.adamite.org/fedora/$releasever/$basearch/' \
         --setopt=lutvzn.gpgcheck=1 \
         --setopt=lutvzn.repo_gpgcheck=1 \
         --setopt=lutvzn.gpgkey=file:///tmp/lutvzn-packages.gpg \
@@ -168,7 +168,7 @@ RUN dnf -y install --setopt=install_weak_deps=False \
 # libraries Anatase ships stay as they are.
 RUN --mount=type=bind,source=keys/lutvzn-packages.gpg,target=/tmp/lutvzn-packages.gpg \
     dnf -y install --setopt=install_weak_deps=False \
-        --repofrompath='lutvzn,https://lutvzn.github.io/adamite-pkgs/fedora/$releasever/$basearch/' \
+        --repofrompath='lutvzn,https://pkgs.adamite.org/fedora/$releasever/$basearch/' \
         --setopt=lutvzn.gpgcheck=1 \
         --setopt=lutvzn.repo_gpgcheck=1 \
         --setopt=lutvzn.gpgkey=file:///tmp/lutvzn-packages.gpg \

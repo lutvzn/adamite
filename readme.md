@@ -11,6 +11,14 @@ Anatase is a normal container image you can download from `i.anatase.org/anatase
 
 Anatase also provides a base image (`i.anatase.org/base:stable`) which is the same Anatase you know with gamemode, Nvidia drivers, and everything included, but without KDE. This way, you can add your own Desktop Environment and experiment with tiling managers, Gnome, Cosmic, or anything else. The base image is built with the same tested packages as the main image so it is a perfect environment to become your own distribution builder and learn about containers.
 
+## Installing
+On an Anatase system, switch to the published image with:
+```bash
+sudo bootc switch i.adamite.org/adamite
+```
+
+`i.adamite.org/adamite` is a read-only front for `ghcr.io/lutvzn/adamite`, where the image is built and signed. Both give you the same image.
+
 ## Using the template
 To customize Adamite, clone this repository:
 ```bash
@@ -108,7 +116,7 @@ Adamite adds four sessions next to Plasma in the login screen: Hyprland, niri, S
 KDE apps such as Dolphin use Adamite Dark by default in all four login sessions. If you've saved a different KDE colour scheme or set `QT_QPA_PLATFORMTHEME` yourself (for example, to `qt6ct`), your choice still wins.
 
 - Noctalia, niri, xwayland-satellite, Sway, labwc and xdg-desktop-portal-wlr (screen sharing and screenshots under Sway and labwc) come from the Fedora repos. Sway and labwc reuse the wlroots library that's already in the image, so together they add about 2 MB.
-- Hyprland, its libraries, xdg-desktop-portal-hyprland (screen sharing and screenshots under Hyprland) and hyprland-guiutils (its dialogs and run prompt) aren't in Fedora. They come from [lutvzn/adamite-pkgs](https://github.com/lutvzn/adamite-pkgs), which builds them from pinned upstream sources on GitHub Actions. The image checks them against that repo's key in [`keys/`](./keys/) instead of using someone else's COPR. That build leaves out hyprpm (plugins) and Hyprland's 48 MB of default wallpapers.
+- Hyprland, its libraries, xdg-desktop-portal-hyprland (screen sharing and screenshots under Hyprland) and hyprland-guiutils (its dialogs and run prompt) aren't in Fedora. They come from [lutvzn/adamite-pkgs](https://github.com/lutvzn/adamite-pkgs), which builds them from pinned upstream sources on GitHub Actions and publishes them at `pkgs.adamite.org`. The image checks them against that repo's key in [`keys/`](./keys/) instead of using someone else's COPR. That build leaves out hyprpm (plugins) and Hyprland's 48 MB of default wallpapers.
 - `noctalia.service` starts Noctalia with Hyprland and niri, so you can keep using their own default configs. It never starts in Plasma. If your own config also starts `noctalia`, the service skips itself.
 - Sway and labwc don't start a systemd session, so Adamite's default configs for them start Noctalia themselves. Keep that line if you write your own config.
 - A few small Wayland tools from Fedora for these sessions: `wl-copy` and `wl-paste` (clipboard from the terminal), `wlr-randr` and `wdisplays` (set up displays from the command line or a GUI, since Plasma's display settings only work in Plasma), `kanshi` (switches display profiles when you dock; start it from your config), `wl-mirror` (mirror a display), `wtype` (type text from scripts) and `wev` (shows key names for bindings). Clipboard history, night light, idle and locking are left to Noctalia.

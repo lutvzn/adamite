@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Fed to /bin/bash inside the exact candidate, not sourced on the runner.
+set -Eeuo pipefail
+
+bootc container lint
+
+scratch=$(mktemp -d)
+trap 'rm -rf -- "$scratch"' EXIT
+mkdir -m 0700 "$scratch/runtime" "$scratch/labwc"
+chown -R 65534:65534 "$scratch"
+export HOME=$scratch XDG_RUNTIME_DIR=$scratch/runtime
+
+as_user() {
+    setpriv --reuid 65534 --regid 65534 --clear-groups -- "$@"
+}
+
+printf '\nChecking Hyprland with --verify-config\n'
+as_user Hyprland --verify-config --config /etc/xdg/hypr/hyprland.lua
+printf '\nChecking niri with validate\n'
+as_user niri validate --config /etc/niri/config.kdl
+printf '\nChecking Sway with --validate\n'
+as_user env WLR_BACKENDS=headless WLR_RENDERER=pixman sway --validate --config /etc/sway/config
+
+printf '\nChecking labwc with its headless compositor\n'
+sh -n /etc/xdg/labwc/autostart
+test -s /etc/xdg/labwc/rc.xml
+test -s /usr/share/themes/noctalia/openbox-3/themerc
+# labwc has no validate-only flag. Its session command runs only after compositor
+# startup and ends the compositor when done. Keep autostart out of this parser
+# test, since there is no user D-Bus, login, or PAM session in the container.
+as_user env WLR_BACKENDS=headless WLR_HEADLESS_OUTPUTS=1 WLR_RENDERER=pixman \
+    labwc --config /etc/xdg/labwc/rc.xml --config-dir "$scratch/labwc" \
+    --session "touch $scratch/ready" 2>&1 | tee "$scratch/labwc.log"
+test -f "$scratch/ready"
+# labwc can emit errors and fall back to built-in defaults without exiting.
+if grep -E 'parser error|\[([^]]*/)?(config/|common/(xml|parse)|action\.c:|theme\.c:)' "$scratch/labwc.log"; then
+    echo 'The labwc parser reported configuration errors.' >&2
+    exit 1
+fi

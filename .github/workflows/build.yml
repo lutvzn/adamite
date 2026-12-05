@@ -1,24 +1,8 @@
 name: Build Custom Image
 
 on:
-  # Enable below to run on a schedule
-  # For example, on Monday Wednesday and Friday at 07:00 UTC
-  # Right before you brew your morning coffee
-  #
-  # Remember:
-  # - Github Actions will stop working after 60 days without repo activity
-  # - The action might not Github Actions is overloaded or be delayed
-  # - Consider the environment and resources you use when you build
-  #   the image unnecessarily.
-  #
-  # schedule:
-  #   - cron: '00 07 * * 1,3,5' # Monday, Wednesday, Friday at 07:00 UTC
-  
-  # Enable below to run this action when you push changes
-  # push:
-  #   branches: [master, main]
-
-  # This allows you to manually run the action through the GitHub Actions UI
+  schedule:
+    - cron: '23 6 * * *' # Daily check for base and RPM updates
   workflow_dispatch:
 
 env:
@@ -26,77 +10,102 @@ env:
   # It will be published at ghcr.io/<your-github-username>/IMAGE_NAME:latest
   IMAGE_NAME: adamite
 
-permissions:
-  contents: read
-  packages: write
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
 
 concurrency:
   group: ${{ github.workflow }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Publish from the default branch only, including on manual dispatch.
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write # Publish the public verification key and desktop preview
+      packages: write
+    env:
+      PROBE: .github/scripts/image-packages.sh
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
 
       - name: Log in to GHCR
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: echo "$GHCR_TOKEN" | podman login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-
-      # Rebuild when the base version or repository commit changes
-      # Remember the environment if you decide to remove this block
-      - name: Fetch image versions
         run: |
-          base_image=$(grep -im1 '^[[:space:]]*FROM[[:space:]]' Containerfile | awk '{print $2}')
-          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/${IMAGE_NAME}:latest"
-
-          version=$(skopeo inspect --no-tags "docker://$base_image" | \
-            jq -er '.Labels["org.opencontainers.image.version"] | select(type == "string" and length > 0)')
-
-          published_image=$(skopeo inspect --no-tags "docker://$image" || echo '{}')
-          published_version=$(jq -r '.Labels["org.anatase.version"] // ""' <<< "$published_image")
-          published_commit=$(jq -r '.Labels["org.opencontainers.image.revision"] // ""' <<< "$published_image")
-
+          authfile="$RUNNER_TEMP/adamite-auth.json"
+          echo "$GHCR_TOKEN" | skopeo login --authfile "$authfile" ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           {
-            echo "IMAGE=$image"
-            echo "ANATASE_VERSION=$version"
-            echo "VERSION_MATCH=$([[ "$version" == "$published_version" ]] && echo true || echo false)"
-            echo "COMMIT_MATCH=$([[ "$GITHUB_SHA" == "$published_commit" ]] && echo true || echo false)"
+            echo "REGISTRY_AUTH_FILE=$authfile"
+            echo "CANDIDATE_OUTPUT=$RUNNER_TEMP/adamite-candidate"
           } >> "$GITHUB_ENV"
 
-      - name: Build
-        # Only build on hash or version changes
-        if: env.VERSION_MATCH != 'true' || env.COMMIT_MATCH != 'true'
+      - name: Check release inputs
+        id: inputs
+        run: bash .github/scripts/release-inputs.sh
+
+      - name: Build candidate
+        if: steps.inputs.outputs.changed == 'true'
         run: |
-          podman build --pull=always --squash --file Containerfile \
+          sudo podman build --pull=never --no-cache --from "$BASE_IMAGE" --squash --file Containerfile \
             --label "org.anatase.version=$ANATASE_VERSION" \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.adamite.base.digest=${BASE_IMAGE##*@}" \
+            --label "org.adamite.rpm.inputs=$RPM_INPUTS" \
             --tag "$IMAGE" .
 
-      # A separate step, so the build never sees the signing key
-      - name: Sign and push
-        if: env.VERSION_MATCH != 'true' || env.COMMIT_MATCH != 'true'
+      - name: Install VM tooling
+        if: steps.inputs.outputs.changed == 'true'
+        run: |
+          # The hosted runner may only leave 14 GiB free. The VM needs space
+          # for an installed copy of the image in addition to Podman's layers.
+          if [[ $(df --output=avail /mnt | tail -n 1) -lt 18874368 ]]; then
+            sudo rm -rf -- /usr/local/lib/android /usr/share/dotnet
+          fi
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y qemu-system-x86 ovmf python3
+
+      - name: Validate and boot candidate
+        if: steps.inputs.outputs.changed == 'true'
+        run: |
+          mkdir -p "$CANDIDATE_OUTPUT"
+          sudo mkdir -p /mnt/adamite-vm
+          trap 'sudo chown -R "$(id -u):$(id -g)" "$CANDIDATE_OUTPUT"' EXIT
+          sudo TMPDIR=/mnt/adamite-vm bash .github/scripts/validate-candidate.sh "$IMAGE" "$CANDIDATE_OUTPUT"
+
+      - name: Check RPMs did not change during the build
+        if: steps.inputs.outputs.changed == 'true'
+        run: |
+          observed=$(sudo podman run --rm --pull=never --volume "$PWD:/src:ro" \
+            --workdir /src --entrypoint /bin/bash "$BASE_IMAGE" "$PROBE" fingerprint)
+          if [[ $observed != "$RPM_INPUTS" ]]; then
+            echo 'RPM versions changed during the build; rerun before publishing.' >&2
+            exit 1
+          fi
+
+      - name: Upload candidate screenshots and diagnostics
+        if: ${{ !cancelled() && steps.inputs.outputs.changed == 'true' }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: candidate-vm
+          path: ${{ env.CANDIDATE_OUTPUT }}
+
+      - name: Install Cosign to derive the public verification key
+        if: steps.inputs.outputs.changed == 'true'
+        uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+
+      - name: Sign, verify and promote candidate
+        if: steps.inputs.outputs.changed == 'true'
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
           SIGNING_PASSPHRASE: ${{ secrets.SIGNING_PASSPHRASE }}
-        run: |
-          # Never push an unsigned image
-          : "${SIGNING_KEY:?add it as a repository secret, see the readme}"
-          : "${SIGNING_PASSPHRASE:?add it as a repository secret, see the readme}"
-          keys=$(mktemp -d) # Only readable by the runner user
-          trap 'rm -rf "$keys"' EXIT
-          printf '%s\n' "$SIGNING_KEY" > "$keys/key"
-          printf '%s' "$SIGNING_PASSPHRASE" > "$keys/passphrase"
-
-          # Store the signature next to the image in the registry
-          mkdir -p ~/.config/containers/registries.d
-          printf 'docker:\n  %s:\n    use-sigstore-attachments: true\n' "${IMAGE%:*}" \
-            > ~/.config/containers/registries.d/signing.yaml
-
-          podman push \
-            --sign-by-sigstore-private-key "$keys/key" \
-            --sign-passphrase-file "$keys/passphrase" \
-            "$IMAGE"
+        run: bash .github/scripts/publish-candidate.sh

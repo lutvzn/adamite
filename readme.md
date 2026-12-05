@@ -5,19 +5,64 @@
 
 # Adamite
 
-Adamite is a custom bootable image based on Anatase. You can use the same template to make your own image with different tools or desktop environments.
+Adamite is a bootable Fedora image based on [Anatase](https://anatase.org/), with five desktops on the same install. **Plasma is the default.** At login you can also pick **Hyprland, niri, Sway or labwc**, each with the [Noctalia](https://noctalia.dev/) shell and Adamite's turquoise theme. Anatase still provides the kernel, drivers, handheld Gamemode and updater.
 
-Anatase is a normal container image you can download from `i.anatase.org/anatase:stable` and then add your own packages. It is based on the latest version of Fedora, so anything you would install or modify on a fedora container you can do here. In this repository, you can find a template containerfile for building your own image.
+![Adamite Plasma desktop, captured in the release test VM](https://github.com/lutvzn/adamite/releases/download/image-signing-key/plasma.png)
 
-Anatase also provides a base image (`i.anatase.org/base:stable`) which is the same Anatase you know with gamemode, Nvidia drivers, and everything included, but without KDE. This way, you can add your own Desktop Environment and experiment with tiling managers, Gnome, Cosmic, or anything else. The base image is built with the same tested packages as the main image so it is a perfect environment to become your own distribution builder and learn about containers.
+See [desktop sessions](#noctalia-hyprland-niri-sway-and-labwc) and [included apps](#extra-apps).
 
 ## Installing
-On an Anatase system, switch to the published image with:
+Start from an installed Anatase system. Run these commands on the host, not in a Space. To require an Adamite signature at install and on updates, follow [Verified installation](#verified-installation) instead of the plain switch below.
+
 ```bash
-sudo bootc switch i.adamite.org/adamite
+sudo bootc switch ghcr.io/lutvzn/adamite:latest
 ```
 
-`i.adamite.org/adamite` is a read-only front for `ghcr.io/lutvzn/adamite`, where the image is built and signed. Both give you the same image.
+Restart, then select a session at the login screen. `i.adamite.org/adamite` is a read-only front for the same image; use GHCR for verified installation.
+
+### Go back
+
+To boot the previous deployment, run `sudo bootc rollback` and restart. To follow stock Anatase again, run `sudo bootc switch i.anatase.org/anatase:stable` and restart. These commands don't undo changes in your home directory: Noctalia settings and user compositor configs remain. If you picked an Adamite Plasma theme yourself, select a stock theme after switching back. Plasma on both images uses KWallet, so switching between them doesn't change your wallet.
+
+### Verified installation
+
+The [image signing release](https://github.com/lutvzn/adamite/releases/tag/image-signing-key) publishes the public key. Download it from the official Adamite GitHub project, not from the registry you're verifying, and install it as `/etc/containers/adamite-image.pub`:
+
+```bash
+curl -fLO https://github.com/lutvzn/adamite/releases/download/image-signing-key/adamite-image.pub
+sudo install -m 0644 adamite-image.pub /etc/containers/adamite-image.pub
+```
+
+In `/etc/containers/registries.d/adamite.yaml`, enable signature discovery for GHCR's Adamite repository. If there's already an entry for this exact repository, edit it rather than adding a duplicate:
+
+```yaml
+docker:
+  ghcr.io/lutvzn/adamite:
+    use-sigstore-attachments: true
+```
+
+Back up `/etc/containers/policy.json`. Add this entry under `transports.docker` in that file, retaining the existing rules for other images. If an existing `ghcr.io/lutvzn/adamite:latest` rule overrides it, replace that rule with the same requirement:
+
+```json
+"ghcr.io/lutvzn/adamite": [
+  {
+    "type": "sigstoreSigned",
+    "keyPath": "/etc/containers/adamite-image.pub",
+    "signedIdentity": {
+      "type": "exactReference",
+      "dockerReference": "ghcr.io/lutvzn/adamite:latest"
+    }
+  }
+]
+```
+
+If root has its own `~/.config/containers/policy.json` or `registries.d`, apply the settings there too: those paths can override the system paths. For `--enforce-container-sigpolicy`, bootc also requires a nonpermissive top-level `default`. If yours is `[{"type":"insecureAcceptAnything"}]`, set it to `[{"type":"reject"}]` and add trust rules for any other images you use before changing it. This affects other container pulls on the host, not just Adamite.
+
+```bash
+sudo bootc switch --enforce-container-sigpolicy ghcr.io/lutvzn/adamite:latest
+```
+
+Restart. This deployment records the signature policy for future pulls; rerun the signed switch if you were already tracking the same image without it. If verification fails, check the key, repository and effective policy rather than bypassing it. To switch to another image under a restrictive policy, make sure that image has a matching trust rule first.
 
 ## Using the template
 To customize Adamite, clone this repository:
@@ -28,30 +73,30 @@ cd adamite
 
 To start from stock Anatase instead, use the [upstream template](https://github.com/anatase-org/template).
 
-Then, customize `Containerfile` to your liking. When done, if on an Anatase system, you can run `./update.sh` from the terminal to update to that image and run it again periodically to access the latest versions. Do not run `./update.sh` in Spaces. If your IDE is in a Space, open the folder using a host terminal and run it there.
+Customize `Containerfile` to your liking. On an Anatase host, `./update.sh` builds and switches to your local image. It changes the host deployment; do not run it in a Space. To build without deploying, run `podman build --pull=always -f Containerfile -t localhost/adamite-test .`.
 
-### On Github actions
-A [build.yml](./.github/workflows/build.yml) Github workflow is provided that allows you to go to your fork, select `Actions > Build Custom Image > Run Workflow`. This will build the image and upload it under `ghcr.io/<your-username>/adamite`.
+### Publishing a fork
 
-The workflow signs the image and stops if it has no key, so it never uploads an unsigned one. Create a key pair once, outside the repository, and store it as repository secrets:
+The [build workflow](./.github/workflows/build.yml) checks once a day and can also be dispatched from **Actions → Build Custom Image** on the default branch. If you fork the project, enable Actions and the scheduled workflow in your fork. It builds when the Anatase base, Adamite commit, or available versions of Adamite's directly added RPMs change. It checks compositor configuration and boots the candidate in a VM before publishing; a failed check leaves `latest` alone.
+
+Set up signing before the first run. Create a key pair once, outside the repository, and store the private key and passphrase in repository secrets:
+
 ```bash
 umask 077; mkdir -p ~/adamite-signing && cd ~/adamite-signing
 skopeo generate-sigstore-key --output-prefix adamite
 gh secret set SIGNING_KEY -R <your-username>/adamite < adamite.private
 gh secret set SIGNING_PASSPHRASE -R <your-username>/adamite
 ```
-Keep an offline backup of the private key and passphrase, and never commit the private key.
 
-Then, you can switch to it with:
-```bash
-sudo bootc switch ghcr.io/<your-username>/adamite
-```
+Keep an offline backup and never commit the private key. The first successful run publishes the public key as an `image-signing-key` release asset and verifies the candidate before promoting that exact image to `ghcr.io/<your-username>/adamite:latest`. Subsequent runs refuse to publish if the signing key differs from the published public key. Use the fork's public key and image reference when adapting the verified install steps.
 
-If you already track the previous image name, switch to this reference once the new image is published. `bootc update` does not change the image reference.
+### Checking a release
 
-Afterwards, the automatic updater will pick it up and handle updates for you, or you can manually do `sudo bootc update`.
+The workflow attaches VM screenshots and diagnostics to the run. It checks password login and lock/unlock in Plasma and niri, Noctalia startup, KWallet availability, Brave startup, and whether the Plasma portal advertises screen capture. It does not check saved-login reuse or actual video frames. For those, test **Plasma and one Noctalia session** in a disposable VM:
 
-You can edit [build.yml](./.github/workflows/build.yml) to switch `adamite` to something else, enable build on pushes, and run the workflow on a schedule.
+1. Sign in from the login screen with a password. Lock, then unlock with that password.
+2. Save a dummy website login in Brave, then sign out and sign into the other session. Confirm Brave can still use the saved login without opening a different KWallet.
+3. Start a [WebRTC screen-sharing test](https://webrtc.github.io/samples/src/content/getusermedia/getdisplaymedia/) in each session. Choose a screen in the picker and confirm that live content reaches the page before stopping capture.
 
 > [!NOTE]
 > **Remember:** use `FROM i.anatase.org/base:stable` when you want to use a different Desktop Environment. To extend Anatase, use `FROM i.anatase.org/anatase:stable` 

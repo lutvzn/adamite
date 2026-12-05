@@ -22,19 +22,16 @@ RUN sed -i -e 's/^NAME=.*/NAME="Adamite"/' -e 's/^PRETTY_NAME=.*/PRETTY_NAME="Ad
 # Packages come from secureblue's COPR, are checked against its pinned signing key
 # (FEE4 CA50 D940 42B7 D9C4 2B8D 33CC 2522 E091 26A6), and are limited to these
 # names. The repo is only used for this build and is not kept in the image.
-RUN --mount=type=bind,source=keys/secureblue-copr.gpg,target=/tmp/secureblue-copr.gpg \
-    dnf -y install --setopt=install_weak_deps=False \
-        --repofrompath='secureblue,https://download.copr.fedorainfracloud.org/results/secureblue/packages/fedora-$releasever-$basearch/' \
-        --setopt=secureblue.gpgcheck=1 \
-        --setopt=secureblue.gpgkey=file:///tmp/secureblue-copr.gpg \
-        --setopt=secureblue.includepkgs='homebrew,brew-proxy*' \
-        homebrew brew-proxy brew-proxy-selinux && \
+RUN --mount=type=bind,source=.github/scripts/image-packages.sh,target=/tmp/image-packages.sh \
+    --mount=type=bind,source=keys,target=/run/adamite-keys \
+    bash /tmp/image-packages.sh install homebrew && \
     systemctl enable brew-proxy-setup.service brew-proxy-fix-ownership.service \
         brew-update.timer brew-upgrade.timer
 
 # foot from Fedora, with Adamite's config and a launcher that starts a shared
 # server on first use. The package owns foot.ini and the menu entry.
-RUN dnf -y install --setopt=install_weak_deps=False foot && \
+RUN --mount=type=bind,source=.github/scripts/image-packages.sh,target=/tmp/image-packages.sh \
+    bash /tmp/image-packages.sh install foot && \
     sed -i 's/^Exec=foot$/Exec=adamite-foot/' /usr/share/applications/foot.desktop && \
     grep -qx 'Exec=adamite-foot' /usr/share/applications/foot.desktop
 COPY files/foot/foot.ini /etc/xdg/foot/foot.ini
@@ -50,14 +47,10 @@ COPY files/foot/adamite-foot@.socket files/foot/adamite-foot@.service /usr/lib/s
 # Chromium only picks KWallet on its own under Plasma; in the other sessions it
 # stores passwords and cookies unencrypted and can't read the ones Plasma saved. So
 # the launcher always asks for KWallet. A --password-store flag passed by hand wins.
-RUN --mount=type=bind,source=keys/brave.gpg,target=/tmp/brave.gpg \
+RUN --mount=type=bind,source=.github/scripts/image-packages.sh,target=/tmp/image-packages.sh \
+    --mount=type=bind,source=keys,target=/run/adamite-keys \
     mkdir -p /var/opt && \
-    dnf -y install --setopt=install_weak_deps=False \
-        --repofrompath='brave,https://brave-browser-rpm-release.s3.brave.com/$basearch' \
-        --setopt=brave.gpgcheck=1 \
-        --setopt=brave.gpgkey=file:///tmp/brave.gpg \
-        --setopt=brave.includepkgs='brave-origin,brave-keyring' \
-        brave-origin && \
+    bash /tmp/image-packages.sh install brave && \
     mkdir -p /usr/lib/opt && \
     mv /var/opt/brave.com /usr/lib/opt/brave.com && \
     echo 'L /var/opt/brave.com - - - - /usr/lib/opt/brave.com' > /usr/lib/tmpfiles.d/brave-origin.conf && \
@@ -72,14 +65,9 @@ RUN --mount=type=bind,source=keys/brave.gpg,target=/tmp/brave.gpg \
 # unit it would have written. Keep /etc/sysconfig/netbird root-only like the script
 # does, since it can hold a token PIN.
 COPY files/netbird.service /usr/lib/systemd/system/netbird.service
-RUN --mount=type=bind,source=keys/netbird.gpg,target=/tmp/netbird.gpg \
-    dnf -y install --setopt=install_weak_deps=False --setopt=tsflags=noscripts \
-        --repofrompath='netbird,https://pkgs.netbird.io/yum/' \
-        --setopt=netbird.gpgcheck=1 \
-        --setopt=netbird.repo_gpgcheck=1 \
-        --setopt=netbird.gpgkey=file:///tmp/netbird.gpg \
-        --setopt=netbird.includepkgs=netbird \
-        netbird && \
+RUN --mount=type=bind,source=.github/scripts/image-packages.sh,target=/tmp/image-packages.sh \
+    --mount=type=bind,source=keys,target=/run/adamite-keys \
+    bash /tmp/image-packages.sh install netbird && \
     chmod 0600 /etc/sysconfig/netbird && \
     systemctl enable netbird.service
 
@@ -108,15 +96,9 @@ COPY files/niri/config.kdl /etc/niri/config.kdl
 COPY files/noctalia/config.toml /usr/share/adamite/noctalia/config.toml
 COPY files/noctalia/palettes/ /usr/share/adamite/noctalia/palettes/
 COPY files/noctalia/adamite-noctalia.conf /usr/share/user-tmpfiles.d/adamite-noctalia.conf
-RUN --mount=type=bind,source=keys/lutvzn-packages.gpg,target=/tmp/lutvzn-packages.gpg \
-    dnf -y install --setopt=install_weak_deps=False \
-        --repofrompath='lutvzn,https://pkgs.adamite.org/fedora/$releasever/$basearch/' \
-        --setopt=lutvzn.gpgcheck=1 \
-        --setopt=lutvzn.repo_gpgcheck=1 \
-        --setopt=lutvzn.gpgkey=file:///tmp/lutvzn-packages.gpg \
-        --setopt=lutvzn.includepkgs='hyprland,aquamarine,hyprcursor,hyprgraphics,hyprlang,hyprutils,hyprwire,hyprtoolkit,xdg-desktop-portal-hyprland,hyprland-guiutils' \
-        noctalia niri xwayland-satellite hyprland xdg-desktop-portal-hyprland \
-        hyprland-guiutils && \
+RUN --mount=type=bind,source=.github/scripts/image-packages.sh,target=/tmp/image-packages.sh \
+    --mount=type=bind,source=keys,target=/run/adamite-keys \
+    bash /tmp/image-packages.sh install sessions && \
     systemctl --global enable noctalia.service
 
 # Sway (tiling) and labwc (stacking) as two more Noctalia sessions, from Fedora. Both
@@ -131,8 +113,8 @@ RUN --mount=type=bind,source=keys/lutvzn-packages.gpg,target=/tmp/lutvzn-package
 # /etc/sway/config. Sway and labwc only use them while ~/.config/sway/config or
 # ~/.config/labwc/rc.xml and autostart are missing. They are based on Sway 1.12's and
 # labwc 0.20's defaults; recheck them on upgrades.
-RUN dnf -y install --setopt=install_weak_deps=False \
-        sway sway-config-minimal labwc xdg-desktop-portal-wlr
+RUN --mount=type=bind,source=.github/scripts/image-packages.sh,target=/tmp/image-packages.sh \
+    bash /tmp/image-packages.sh install sway-labwc
 COPY files/wayland-sessions/sway.desktop files/wayland-sessions/labwc.desktop \
      /usr/share/wayland-sessions/
 COPY files/sway/config /etc/sway/config
@@ -154,10 +136,8 @@ COPY files/adamite-qt-theme.sh /etc/profile.d/adamite-qt-theme.sh
 # None of them starts on its own. mako and dunst would otherwise be started by D-Bus
 # for the first notification, racing Plasma and Noctalia for the notification name and
 # breaking their notifications, so drop that and leave starting them to the user's config.
-RUN dnf -y install --setopt=install_weak_deps=False \
-        wl-clipboard wlr-randr kanshi wdisplays wl-mirror wtype wev \
-        fuzzel wofi mako dunst wlogout swaybg \
-        swaylock swayidle wlsunset gammastep brightnessctl playerctl swappy qt6ct && \
+RUN --mount=type=bind,source=.github/scripts/image-packages.sh,target=/tmp/image-packages.sh \
+    bash /tmp/image-packages.sh install wayland-tools && \
     rm /usr/share/dbus-1/services/fr.emersion.mako.service \
        /usr/share/dbus-1/services/org.knopwob.dunst.service
 
@@ -166,14 +146,9 @@ RUN dnf -y install --setopt=install_weak_deps=False \
 # github.com/lutvzn/adamite-pkgs builds them in. Its own copy of ffmpeg's libraries sits
 # in /usr/lib64/ffmpeg-full, used only by ffmpeg and ffprobe, so the libav*-free
 # libraries Anatase ships stay as they are.
-RUN --mount=type=bind,source=keys/lutvzn-packages.gpg,target=/tmp/lutvzn-packages.gpg \
-    dnf -y install --setopt=install_weak_deps=False \
-        --repofrompath='lutvzn,https://pkgs.adamite.org/fedora/$releasever/$basearch/' \
-        --setopt=lutvzn.gpgcheck=1 \
-        --setopt=lutvzn.repo_gpgcheck=1 \
-        --setopt=lutvzn.gpgkey=file:///tmp/lutvzn-packages.gpg \
-        --setopt=lutvzn.includepkgs=ffmpeg-full \
-        ffmpeg-full
+RUN --mount=type=bind,source=.github/scripts/image-packages.sh,target=/tmp/image-packages.sh \
+    --mount=type=bind,source=keys,target=/run/adamite-keys \
+    bash /tmp/image-packages.sh install ffmpeg
 
 # Adamite's bipyramid logo in place of Anatase's: icons, Plasma splash, Plymouth, Steam's
 # update screen and Fastfetch. The files keep Anatase's names, so everything that looks

@@ -29,3 +29,26 @@ border_width = 0.0
 
 [widget.media]
 hide_when_no_media = true
+
+[dock]
+enabled = true
+position = "bottom"
+smart_auto_hide = true
+auto_hide = false
+reserve_space = false
+icon_size = 48
+radius = 24
+margin_edge = 12
+magnification = false
+show_dots = true
+launcher_position = "end"
+layer = "overlay"
+
+[shell.panel]
+launcher_placement = "floating"
+launcher_position = "top_center"
+
+[shell.launcher]
+layout = "full"
+search_position = "top"
+app_grid = true

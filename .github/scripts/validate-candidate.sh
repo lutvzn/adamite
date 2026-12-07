@@ -47,8 +47,10 @@ id=${image#sha256:}
 [[ $id =~ ^[0-9a-f]{64}$ ]] || { echo 'Expected one Podman image ID.' >&2; exit 2; }
 {
     echo "Validating local image $id"
+    # Fedora's sway carries cap_sys_nice as a file capability. Without it in the
+    # container's bounding set, the kernel refuses to exec sway at all.
     timeout --kill-after=10s 2m podman run --rm --name "$container-lint" --pull=never \
-        --network=none -i --entrypoint /bin/bash "$id" -s < "$scripts/check-candidate-image.sh"
+        --network=none --cap-add=SYS_NICE -i --entrypoint /bin/bash "$id" -s < "$scripts/check-candidate-image.sh"
 } 2>&1 | tee "$artifacts/image-checks.log"
 
 # bootc's documented --via-loopback path is given a new regular file, never a

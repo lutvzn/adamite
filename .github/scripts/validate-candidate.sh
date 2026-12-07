@@ -56,8 +56,9 @@ id=${image#sha256:}
 # bootc's documented --via-loopback path is given a new regular file, never a
 # host disk or an arbitrary path from CI. The installed VM has no network card.
 # Anatase ships no bootc install config, so name the filesystem its installs use.
-# The harness makes its own user, so KDE's first-run wizard and its autologin
-# are masked on this test disk only.
+# On this test disk only: boot without the greeter so the harness can add its
+# user first, then start the greeter once; and mask KDE's first-run wizard,
+# which would otherwise autologin into its setup account.
 truncate -s 32G "$work/candidate.raw"
 graphroot=$(podman info --format '{{.Store.GraphRoot}}')
 storage_driver=$(podman info --format '{{.Store.GraphDriverName}}')
@@ -68,7 +69,7 @@ timeout --kill-after=30s 20m podman run --rm --name "$container-install" --pull=
     --source-imgref "containers-storage:[$storage_driver@/var/lib/containers/storage]@$id" \
     --target-imgref localhost/adamite-candidate:vm --skip-fetch-check \
     --karg=console=tty0 --karg=console=ttyS0,115200n8 --karg=systemd.debug_shell=ttyS1 \
-    --karg=systemd.mask=plasma-setup.service \
+    --karg=systemd.unit=multi-user.target --karg=systemd.mask=plasma-setup.service \
     /candidate/candidate.raw 2>&1 | tee "$artifacts/install.log"
 
 # Bound every wait inside the harness, with a final watchdog for the whole VM.

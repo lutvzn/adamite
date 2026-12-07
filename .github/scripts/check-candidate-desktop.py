@@ -72,7 +72,10 @@ class Machine:
     def password(self, password):
         # A modifier wakes the stock greeter/locker without entering a character.
         self.key("shift")
-        time.sleep(0.7)
+        time.sleep(1.5)
+        # Clear whatever an earlier attempt or a key typed mid-animation left.
+        self.key("ctrl", "a")
+        self.key("backspace")
         for key in password:
             self.key(key)
         self.key("ret")
@@ -178,7 +181,7 @@ niri_msg() {
 """
 
 
-def desktop_session(vm, service):
+def desktop_session(vm, service, seconds=90):
     return vm.ready("Active password-authenticated Wayland desktop on seat0", f"""
         session=$(loginctl show-seat seat0 -p ActiveSession --value)
         test -n "$session"
@@ -186,7 +189,21 @@ def desktop_session(vm, service):
         test "$(loginctl show-session "$session" -p Service --value)" = {service}
         test "$(loginctl show-session "$session" -p Type --value)" = wayland
         echo "$session"
-    """)
+    """, seconds)
+
+
+def login(vm, service, password, attempts=3):
+    # Synthetic keys can still be lost while the greeter's view is settling, so
+    # retry a login that started no session; a real PAM fault fails every time.
+    for attempt in range(1, attempts + 1):
+        greeter(vm, service)
+        vm.password(password)
+        try:
+            return desktop_session(vm, service, 30 if attempt < attempts else 90)
+        except RuntimeError:
+            if attempt == attempts:
+                raise
+            print(f"Login attempt {attempt} started no session; typing the password again", flush=True)
 
 
 def greeter(vm, service):
@@ -252,20 +269,16 @@ def desktops(vm):
         case "$unit" in plasmalogin.service|sddm.service) echo "${unit%.service}";; *) exit 1;; esac
     """)
     password = secrets.token_hex(8)
-    # Test-only user, on the installed disk only. Restart the stock greeter so
-    # its user model sees the newly created account; don't enable autologin.
-    # The greeter's compositor is a user service of its account and outlives the
-    # display manager, so stop that too or it keeps the display.
-    vm.check("Creating the disposable guest account", f"""
-        systemctl stop display-manager.service
-        systemctl stop "user@$(id -u {service}).service"
+    # Test-only user, on the installed disk only. The test disk boots to
+    # multi-user.target, so the stock greeter first starts with this account
+    # already present; don't enable autologin.
+    vm.check("Creating the disposable guest account before the greeter starts", f"""
+        ! systemctl is-active --quiet display-manager.service
         useradd --create-home --comment Adamite {USER}
         printf '%s:%s\\n' {USER} {password} | chpasswd
-        systemctl start --no-block display-manager.service
+        systemctl start --no-block graphical.target
     """, 25)
-    greeter(vm, service)
-    vm.password(password)
-    plasma = desktop_session(vm, service)
+    plasma = login(vm, service, password)
     vm.ready("Plasma shell, KWin and Adamite look and feel", USER_ENV + """
         test -S "$runtime/bus"
         as_user busctl --user --timeout=5s status org.kde.plasmashell >/dev/null
@@ -307,6 +320,9 @@ def desktops(vm):
             loginctl terminate-user {USER}
             systemctl stop user@$(id -u {USER}).service
         fi
+        # The greeter's compositor is a user service of its own account and
+        # outlives the display manager; stop it so the new greeter gets the display.
+        systemctl stop "user@$(id -u {service}).service"
         test -r /usr/share/wayland-sessions/niri.desktop
         if [[ {service} == plasmalogin ]]; then
             greeter_home=$(getent passwd plasmalogin | cut -d: -f6)
@@ -320,9 +336,7 @@ def desktops(vm):
         fi
         systemctl start --no-block display-manager.service
     """, 40)
-    greeter(vm, service)
-    vm.password(password)
-    niri = desktop_session(vm, service)
+    niri = login(vm, service, password)
     if niri == plasma:
         raise RuntimeError("Greeter reused the old Plasma session")
     vm.ready("niri is displaying the live Noctalia bar with Adamite's defaults", NIRI_ENV + """

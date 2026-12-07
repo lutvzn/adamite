@@ -30,6 +30,11 @@ border_width = 0.0
 [widget.media]
 hide_when_no_media = true
 
+[shell]
+# The bundled plugin owns type-to-search in the Niri overview.
+niri_overview_type_to_launch_enabled = false
+niri_overview_close_on_launch_enabled = true
+
 [dock]
 enabled = true
 position = "bottom"
@@ -52,3 +57,25 @@ launcher_position = "top_center"
 layout = "full"
 search_position = "top"
 app_grid = true
+
+[plugins]
+enabled = ["adamite/overview-search"]
+
+# Keep Noctalia's usual sources when adding the image's read-only source.
+[[plugins.source]]
+name = "official"
+kind = "git"
+location = "https://github.com/noctalia-dev/official-plugins"
+enabled = true
+
+[[plugins.source]]
+name = "community"
+kind = "git"
+location = "https://github.com/noctalia-dev/community-plugins"
+enabled = true
+
+[[plugins.source]]
+name = "adamite"
+kind = "path"
+location = "/usr/share/adamite/noctalia-plugins"
+enabled = true

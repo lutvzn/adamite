@@ -339,6 +339,36 @@ def desktops(vm):
         windows=$(niri_msg windows)
         ! grep -E '{foot}' <<< "$windows"
     """, 25)
+    overview_search = NIRI_ENV + """
+        niri_msg overview-state | grep -Eq '"is_open"[[:space:]]*:[[:space:]]*true'
+        as_user noctalia msg status | grep -F '"adamite/overview-search:results"'
+    """
+    overview_closed = NIRI_ENV + """
+        niri_msg overview-state | grep -Eq '"is_open"[[:space:]]*:[[:space:]]*false'
+        as_user noctalia msg status | grep -Eq '"panelOpen"[[:space:]]*:[[:space:]]*false'
+    """
+    vm.key("meta_l", "o")
+    vm.ready("niri: opening overview focuses the bundled search", overview_search, 25)
+    vm.key("esc")
+    vm.ready("niri: Escape closed the overview and search", overview_closed, 25)
+    vm.key("meta_l", "o")
+    vm.ready("niri: overview search is ready on reopen", overview_search, 25)
+    for key in "foot":
+        vm.key(key)
+    vm.key("ret")
+    vm.ready("niri: typing without a click launched foot from overview search", windows + f" | grep -E '{foot}'", 25)
+    vm.ready("niri: launching from search closed the overview", overview_closed, 25)
+    vm.ready("niri: the app from overview search runs in its own scope, not Noctalia's", USER_ENV + """
+        pid=$(pgrep -u "$uid" -n -x footclient)
+        cgroup=$(cat "/proc/$pid/cgroup")
+        grep -F '/app.slice/' <<< "$cgroup"
+        ! grep -F 'noctalia.service' <<< "$cgroup"
+    """, 25)
+    vm.key("meta_l", "q")
+    vm.ready("niri: closed foot after testing overview search", NIRI_ENV + f"""
+        windows=$(niri_msg windows)
+        ! grep -E '{foot}' <<< "$windows"
+    """, 25)
     wallet_open(vm, "niri")
     vm.key("meta_l", "alt", "l")
     locked = f"loginctl show-session {shlex.quote(niri)} -p LockedHint --value"

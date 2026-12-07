@@ -176,6 +176,18 @@ Each session starts with Adamite's default config: [`/etc/xdg/hypr/hyprland.lua`
 - Sway has no swaybar and no default wallpaper, since Noctalia provides both. Super+Shift+E opens Noctalia's session menu instead of Sway's exit prompt.
 - All four share one look that matches Noctalia (see [Colours](#colours)). In Hyprland, Sway and labwc, Noctalia's colours apply instead once you enable that compositor's template in Noctalia's settings. Sway picks them up on reload (Super+Shift+C) and labwc after `labwc -r`.
 
+In niri, **Super+O** opens the overview with app search already focused. Type to see installed apps in the overview, pick one with the arrow keys or Tab, and press Enter to launch. Before you type, the arrow keys move around the overview as usual. Esc closes the overview. **Super+D** still opens the regular Noctalia launcher.
+
+Overview search is enabled in Adamite's fresh Noctalia config. If you already have a Noctalia config, keep it and opt in from a running Noctalia session:
+
+```sh
+noctalia msg plugins source add adamite path /usr/share/adamite/noctalia-plugins
+noctalia msg config-set shell.niri_overview_type_to_launch_enabled false
+noctalia msg plugins enable adamite/overview-search
+```
+
+Disable any separate overview-search plugin before enabling the bundled one. The bundled plugin updates with the image.
+
 To customize them, copy them to `~/.config/hypr/hyprland.lua`, `~/.config/niri/config.kdl`, `~/.config/sway/config` or `~/.config/labwc/` and edit the copy. From then on, image updates no longer change your config. labwc looks up `rc.xml` and `autostart` separately, so copying only `rc.xml` keeps Adamite's autostart. When a compositor is updated, compare your copy with the new default, since config formats change between releases.
 
 If you copied an older niri config and don't see borders, add `on` inside its `layout` → `border` block.

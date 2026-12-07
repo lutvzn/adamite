@@ -1,0 +1,23 @@
+id = "adamite/overview-search"
+name = "Overview Search"
+description = "Search and launch applications directly in Niri's overview."
+version = "0.2.2"
+plugin_api = 54
+icon = "search"
+
+[[service]]
+id = "overview"
+entry = "overview.luau"
+
+[[panel]]
+id = "results"
+entry = "results.luau"
+placement = "floating"
+position = "top_center"
+layer = "overlay"
+width = 440
+height = "content"
+max_height = 180
+keyboard_focus = "exclusive"
+dismiss_on_outside_click = false
+capture_keys = ["Up", "Down", "Left", "Right", "Tab", "shift+Tab", "shift+ISO_Left_Tab"]

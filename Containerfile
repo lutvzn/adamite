@@ -88,6 +88,7 @@ RUN --mount=type=bind,source=.github/scripts/image-packages.sh,target=/tmp/image
 # Anatase's /etc entry.
 # Noctalia has no system-wide config, so a user tmpfiles rule copies Adamite's look
 # (bar, wallpaper and turquoise palette) to ~/.config/noctalia at login, if that's missing or empty.
+# The bundled overview plugin stays in the image so updates don't replace anything in a user's home.
 COPY files/noctalia.service /usr/lib/systemd/user/noctalia.service
 COPY files/xwaylandvideobridge-plasma-only.conf \
      /usr/lib/systemd/user/app-org.kde.xwaylandvideobridge@autostart.service.d/plasma-only.conf
@@ -95,6 +96,7 @@ COPY files/hypr/hyprland.lua /etc/xdg/hypr/hyprland.lua
 COPY files/niri/config.kdl /etc/niri/config.kdl
 COPY files/noctalia/config.toml /usr/share/adamite/noctalia/config.toml
 COPY files/noctalia/palettes/ /usr/share/adamite/noctalia/palettes/
+COPY files/noctalia/plugins/ /usr/share/adamite/noctalia-plugins/
 COPY files/noctalia/adamite-noctalia.conf /usr/share/user-tmpfiles.d/adamite-noctalia.conf
 RUN --mount=type=bind,source=.github/scripts/image-packages.sh,target=/tmp/image-packages.sh \
     --mount=type=bind,source=keys,target=/run/adamite-keys \

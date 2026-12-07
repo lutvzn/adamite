@@ -18,6 +18,13 @@ printf '\nChecking Hyprland with --verify-config\n'
 as_user Hyprland --verify-config --config /etc/xdg/hypr/hyprland.lua
 printf '\nChecking niri with validate\n'
 as_user niri validate --config /etc/niri/config.kdl
+printf '\nChecking Noctalia defaults and bundled overview search\n'
+as_user noctalia config validate /usr/share/adamite/noctalia/config.toml
+as_user noctalia plugins lint /usr/share/adamite/noctalia-plugins
+test -x /usr/bin/gtk-launch
+as_user env XDG_CURRENT_DESKTOP=niri /usr/bin/python3 \
+    /usr/share/adamite/noctalia-plugins/overview-search/apps.py |
+    /usr/bin/python3 -c 'import json, sys; assert any(app["id"] == "foot.desktop" for app in json.load(sys.stdin))'
 printf '\nChecking Sway with --validate\n'
 as_user env WLR_BACKENDS=headless WLR_RENDERER=pixman sway --validate --config /etc/sway/config
 

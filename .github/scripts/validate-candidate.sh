@@ -55,13 +55,14 @@ id=${image#sha256:}
 
 # bootc's documented --via-loopback path is given a new regular file, never a
 # host disk or an arbitrary path from CI. The installed VM has no network card.
+# Anatase ships no bootc install config, so name the filesystem its installs use.
 truncate -s 32G "$work/candidate.raw"
 graphroot=$(podman info --format '{{.Store.GraphRoot}}')
 storage_driver=$(podman info --format '{{.Store.GraphDriverName}}')
 timeout --kill-after=30s 20m podman run --rm --name "$container-install" --pull=never \
     --privileged --pid=host --ipc=host --network=none --security-opt label=type:unconfined_t \
     -v /dev:/dev -v "$graphroot":/var/lib/containers/storage -v "$work":/candidate \
-    --entrypoint bootc "$id" install to-disk --generic-image --via-loopback \
+    --entrypoint bootc "$id" install to-disk --generic-image --via-loopback --filesystem btrfs \
     --source-imgref "containers-storage:[$storage_driver@/var/lib/containers/storage]@$id" \
     --target-imgref localhost/adamite-candidate:vm --skip-fetch-check \
     --karg=console=tty0 --karg=console=ttyS0,115200n8 --karg=systemd.debug_shell=ttyS1 \

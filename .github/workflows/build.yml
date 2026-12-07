@@ -2,7 +2,7 @@ name: Build Custom Image
 
 on:
   schedule:
-    - cron: '23 6 * * *' # Daily check for base and RPM updates
+    - cron: '23 6 * * *' # Daily; publishes only if the base, commit or RPMs changed
   workflow_dispatch:
 
 env:

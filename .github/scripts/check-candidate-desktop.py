@@ -254,8 +254,12 @@ def desktops(vm):
     password = secrets.token_hex(8)
     # Test-only user, on the installed disk only. Restart the stock greeter so
     # its user model sees the newly created account; don't enable autologin.
+    # Mark KDE's first-run wizard done, as finishing it would, so it neither
+    # runs nor leaves its autologin into the setup account in place.
     vm.check("Creating the disposable guest account", f"""
-        systemctl stop display-manager.service
+        echo 'Plasma Setup skipped by the Adamite candidate check' > /etc/plasma-setup-done
+        systemctl stop display-manager.service plasma-setup.service
+        rm -f /etc/plasmalogin.conf.d/99-plasma-setup.conf /etc/sddm.conf.d/99-plasma-setup.conf
         useradd --create-home --comment Adamite {USER}
         printf '%s:%s\\n' {USER} {password} | chpasswd
         systemctl start --no-block display-manager.service

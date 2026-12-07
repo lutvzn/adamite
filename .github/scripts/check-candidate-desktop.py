@@ -181,6 +181,15 @@ niri_msg() {
 """
 
 
+# Read-only snapshot for the artifacts; listing wallets never opens one.
+WALLET_STATE = USER_ENV + """
+ls -la "$home/.local/share/kwalletd" 2>&1 || true
+cat "$home/.config/kwalletrc" 2>&1 || true
+as_user busctl --user --timeout=3s list --no-pager 2>&1 | grep -i -E 'wallet|secret' || true
+as_user busctl --user --timeout=5s call org.kde.kwalletd6 /modules/kwalletd6 org.kde.KWallet wallets 2>&1 || true
+"""
+
+
 def desktop_session(vm, service, seconds=90):
     return vm.ready("Active password-authenticated Wayland desktop on seat0", f"""
         session=$(loginctl show-seat seat0 -p ActiveSession --value)
@@ -274,6 +283,9 @@ def desktops(vm):
     # already present; don't enable autologin.
     vm.check("Creating the disposable guest account before the greeter starts", f"""
         ! systemctl is-active --quiet display-manager.service
+        # Test disk only: log KWallet's PAM unlock so wallet failures show why.
+        mkdir -p /etc/xdg/QtProject
+        printf '[Rules]\\nkf.wallet*.debug=true\\n' > /etc/xdg/QtProject/qtlogging.ini
         useradd --create-home --comment Adamite {USER}
         printf '%s:%s\\n' {USER} {password} | chpasswd
         systemctl start --no-block graphical.target
@@ -432,6 +444,11 @@ def main(work, artifacts):
                         (artifacts / "guest-journal.log").write_text(journal + "\n")
                     except (OSError, RuntimeError, ValueError) as error:
                         print(f"Could not collect guest journal: {error}", file=sys.stderr)
+                    try:
+                        _, wallet = machine.run(WALLET_STATE, 12)
+                        (artifacts / "guest-wallet.log").write_text(wallet + "\n")
+                    except (OSError, RuntimeError, ValueError) as error:
+                        print(f"Could not collect wallet state: {error}", file=sys.stderr)
                     machine.close()
         finally:
             vm.terminate()

@@ -37,7 +37,7 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 rm -f -- "$artifacts/plasma.png" "$artifacts/niri.png" "$artifacts/failed.png" \
-    "$artifacts/guest-journal.log" "$artifacts/serial.log" "$artifacts/qemu.log" \
+    "$artifacts/guest-journal.log" "$artifacts/guest-wallet.log" "$artifacts/serial.log" "$artifacts/qemu.log" \
     "$artifacts/install.log" "$artifacts/image-checks.log" "$artifacts/desktop-checks.log"
 
 # Resolve the local tag exactly once. Both Podman invocations and bootc's source

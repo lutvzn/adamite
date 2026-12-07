@@ -254,8 +254,11 @@ def desktops(vm):
     password = secrets.token_hex(8)
     # Test-only user, on the installed disk only. Restart the stock greeter so
     # its user model sees the newly created account; don't enable autologin.
+    # The greeter's compositor is a user service of its account and outlives the
+    # display manager, so stop that too or it keeps the display.
     vm.check("Creating the disposable guest account", f"""
         systemctl stop display-manager.service
+        systemctl stop "user@$(id -u {service}).service"
         useradd --create-home --comment Adamite {USER}
         printf '%s:%s\\n' {USER} {password} | chpasswd
         systemctl start --no-block display-manager.service

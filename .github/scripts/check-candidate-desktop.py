@@ -239,9 +239,16 @@ def plasma_lock(vm, password):
 
 
 def wallet_open(vm, desktop):
-    # Query an already-open wallet: isOpen must not open or unlock it itself.
+    # ksecretd holds the wallet PAM opened; ask its Secret Service, since the
+    # kwalletd6 shim reports a new, empty wallet as closed. Reading these
+    # properties never prompts or unlocks.
     vm.ready(f"{desktop}: login made the KWallet available without a prompt", USER_ENV + """
-        test "$(as_user busctl --user --timeout=6s call org.kde.kwalletd6 /modules/kwalletd6 org.kde.KWallet isOpen s kdewallet)" = 'b true'
+        collection() {
+            as_user busctl --user --timeout=6s get-property org.freedesktop.secrets \\
+                /org/freedesktop/secrets/aliases/default org.freedesktop.Secret.Collection "$1"
+        }
+        test "$(collection Label)" = 's "kdewallet"'
+        test "$(collection Locked)" = 'b false'
     """, 35)
 
 

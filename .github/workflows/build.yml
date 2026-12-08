@@ -51,6 +51,19 @@ jobs:
         id: inputs
         run: bash .github/scripts/release-inputs.sh
 
+      - name: Install Cosign to derive the public verification key
+        if: steps.inputs.outputs.changed == 'true'
+        uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+
+      # Fail in seconds, not after the build and VM test, if a secret is wrong.
+      - name: Check the signing key
+        if: steps.inputs.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_PASSPHRASE: ${{ secrets.SIGNING_PASSPHRASE }}
+        run: bash .github/scripts/publish-candidate.sh --check-key
+
       - name: Build candidate
         if: steps.inputs.outputs.changed == 'true'
         run: |
@@ -100,10 +113,6 @@ jobs:
         with:
           name: candidate-vm
           path: ${{ env.CANDIDATE_OUTPUT }}
-
-      - name: Install Cosign to derive the public verification key
-        if: steps.inputs.outputs.changed == 'true'
-        uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
 
       - name: Sign, verify and promote candidate
         if: steps.inputs.outputs.changed == 'true'

@@ -88,7 +88,7 @@ gh secret set SIGNING_KEY -R <your-username>/adamite < adamite.private
 gh secret set SIGNING_PASSPHRASE -R <your-username>/adamite
 ```
 
-Keep an offline backup and never commit the private key. The first successful run publishes the public key as an `image-signing-key` release asset and verifies the candidate before promoting that exact image to `ghcr.io/<your-username>/adamite:latest`. Subsequent runs refuse to publish if the signing key differs from the published public key. Use the fork's public key and image reference when adapting the verified install steps.
+Keep an offline backup and never commit the private key. Each build checks that the passphrase decrypts the key before it starts, so a wrong secret fails in seconds. The first successful run publishes the public key as an `image-signing-key` release asset and verifies the candidate before promoting that exact image to `ghcr.io/<your-username>/adamite:latest`. Subsequent runs refuse to publish if the signing key differs from the published public key. Use the fork's public key and image reference when adapting the verified install steps.
 
 ### Checking a release
 

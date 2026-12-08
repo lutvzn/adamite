@@ -9,7 +9,10 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 printf '%s\n' "$SIGNING_KEY" > "$tmp/key"
 printf '%s' "$SIGNING_PASSPHRASE" > "$tmp/passphrase"
-COSIGN_PASSWORD="$SIGNING_PASSPHRASE" cosign public-key --key "$tmp/key" > "$tmp/adamite-image.pub"
+if ! COSIGN_PASSWORD="$SIGNING_PASSPHRASE" cosign public-key --key "$tmp/key" > "$tmp/adamite-image.pub"; then
+    echo 'SIGNING_PASSPHRASE does not decrypt SIGNING_KEY. Set both secrets again; see the README.' >&2
+    exit 1
+fi
 unset SIGNING_KEY SIGNING_PASSPHRASE
 
 repo=${IMAGE%:*}
@@ -34,6 +37,10 @@ if gh release view "$key_release" > /dev/null 2> "$tmp/release-error"; then
 elif ! grep -q 'release not found' "$tmp/release-error"; then
     cat "$tmp/release-error" >&2
     exit 1
+fi
+if [[ ${1-} == --check-key ]]; then
+    echo 'The signing key decrypts and matches the published verification key, if any.'
+    exit 0
 fi
 
 # Sign for the final tag, but only upload the candidate. Its digest is the one

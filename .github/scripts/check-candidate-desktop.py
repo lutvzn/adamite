@@ -305,8 +305,12 @@ def desktops(vm):
         systemctl start --no-block graphical.target
     """, 25)
     plasma = login(vm, service, password)
-    vm.ready("Plasma shell, KWin and Adamite look and feel", USER_ENV + """
+    vm.ready("Plasma finished starting, with KWin and Adamite's look and feel", USER_ENV + """
         test -S "$runtime/bus"
+        # Startup is done once the splash exits; testing earlier races it.
+        as_user systemctl --user is-active --quiet plasma-workspace.target
+        splash=$(as_user systemctl --user show plasma-ksplash.service -p ActiveState --value)
+        [[ $splash != activating && $splash != active ]]
         as_user busctl --user --timeout=5s status org.kde.plasmashell >/dev/null
         as_user busctl --user --timeout=5s status org.kde.KWin >/dev/null
         if pgrep -u "$uid" -x noctalia; then
@@ -362,7 +366,7 @@ def desktops(vm):
             chown sddm: "$greeter_home/state.conf"
         fi
         systemctl start --no-block display-manager.service
-    """, 40)
+    """, 60)
     niri = login(vm, service, password)
     if niri == plasma:
         raise RuntimeError("Greeter reused the old Plasma session")
@@ -471,7 +475,9 @@ def run_vm(work, artifacts, firmware, variables, log, display):
          "-drive", f"if=pflash,format=raw,file={variables}",
          "-drive", f"if=virtio,format=raw,file={work / 'candidate.raw'}",
          "-vga", "none", "-device", f"virtio-vga-gl,xres={WIDTH},yres={HEIGHT}",
-         "-display", "sdl,gl=on,window-close=off",
+         # Full screen keeps QEMU's window exactly on Xvfb's screen as the guest
+         # changes mode; a normal window keeps its text-mode position.
+         "-display", "sdl,gl=on,window-close=off", "-full-screen",
          "-nic", "none", "-monitor", "none", "-no-reboot",
          "-serial", f"file:{artifacts / 'serial.log'}", "-serial", f"unix:{work / 'guest.sock'},server=on,wait=off",
          "-qmp", f"unix:{work / 'qmp.sock'},server=on,wait=off"],

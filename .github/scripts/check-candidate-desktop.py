@@ -388,6 +388,7 @@ def desktops(vm):
         test ! -e "$home/.config/niri/config.kdl"
         niri_msg layers | grep -F 'noctalia-bar'
         noctalia_msg config-get theme.custom_palette | grep -F Adamite
+        test "$(noctalia_msg config-get shell.setup_wizard_enabled)" = false
     """)
     vm.screenshot("niri.png")
     windows = NIRI_ENV + "\nniri_msg windows"

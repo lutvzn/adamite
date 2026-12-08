@@ -34,6 +34,8 @@ hide_when_no_media = true
 # The bundled plugin owns type-to-search in the Niri overview.
 niri_overview_type_to_launch_enabled = false
 niri_overview_close_on_launch_enabled = true
+# The welcome wizard asks for a wallpaper and palette, which Adamite already sets.
+setup_wizard_enabled = false
 
 [dock]
 enabled = true

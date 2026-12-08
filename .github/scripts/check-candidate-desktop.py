@@ -3,6 +3,7 @@
 
 import base64
 import json
+import os
 from pathlib import Path
 import secrets
 import shlex
@@ -12,8 +13,11 @@ import subprocess
 import sys
 import time
 
+from PIL import ImageGrab
+
 
 USER = "adamite-check"
+WIDTH, HEIGHT = 1600, 900
 
 
 def wait_for(description, seconds, probe):
@@ -41,12 +45,13 @@ def connect(address, vm):
 
 
 class Machine:
-    def __init__(self, qmp, serial, artifacts):
+    def __init__(self, qmp, serial, artifacts, display):
         qmp.settimeout(12)
         self.qmp = qmp
         self.messages = qmp.makefile("rb")
         self.serial = serial
         self.artifacts = artifacts
+        self.display = display
         self.serial_buffer = b""
         if "QMP" not in json.loads(self.messages.readline()):
             raise RuntimeError("Invalid QMP greeting")
@@ -81,13 +86,10 @@ class Machine:
         self.key("ret")
 
     def screenshot(self, name):
-        path = self.artifacts / name
-        self.monitor("screendump", filename=str(path), format="png")
-        with path.open("rb") as image:
-            header = image.read(24)
-        if not header.startswith(b"\x89PNG\r\n\x1a\n") or len(header) != 24:
-            raise RuntimeError(f"QEMU did not produce a PNG: {name}")
-        return tuple(int.from_bytes(header[i:i + 4], "big") for i in (16, 20))
+        # QMP can't read back a virgl scanout; grab the X screen QEMU draws in.
+        image = ImageGrab.grab(xdisplay=self.display)
+        image.save(self.artifacts / name)
+        return image
 
     def serial_line(self, deadline):
         while b"\n" not in self.serial_buffer:
@@ -321,10 +323,11 @@ def desktops(vm):
     """)
     plasma_lock(vm, password)
     time.sleep(1)
-    width, height = vm.screenshot("plasma.png")
-    if width < 1024 or height < 720:
-        raise RuntimeError(f"Plasma framebuffer is unexpectedly small: {width}x{height}")
-    print(f"Captured the unlocked Plasma desktop ({width}x{height})", flush=True)
+    image = vm.screenshot("plasma.png")
+    # A drawn desktop has a wallpaper; a blank or text screen has few colours.
+    if image.getcolors(256) is not None:
+        raise RuntimeError("The Plasma screenshot is nearly blank; the VM's 3D display may not be drawing")
+    print(f"Captured the unlocked Plasma desktop ({image.width}x{image.height})", flush=True)
     wallet_open(vm, "Plasma")
     brave(vm, "Plasma")
     vm.ready("Plasma: the live ScreenCast portal advertises monitor capture", USER_ENV + """
@@ -426,55 +429,79 @@ def main(work, artifacts):
     # raw disk directly; there is no second disk copy or host storage passthrough.
     firmware = Path("/usr/share/OVMF")
     variables = work / "OVMF_VARS.fd"
-    # niri refuses software rendering, so the guest needs a virgl GPU, which
-    # QEMU draws through a host render node (vgem on GPU-less CI runners).
-    render_nodes = sorted(Path("/dev/dri").glob("renderD*"))
-    if not render_nodes:
-        raise RuntimeError("No /dev/dri render node for the VM's 3D display; on CI, run 'modprobe vgem'")
     variables.write_bytes((firmware / "OVMF_VARS_4M.fd").read_bytes())
     with (artifacts / "qemu.log").open("w") as log:
-        vm = subprocess.Popen(
-            ["qemu-system-x86_64", "-machine", "q35,accel=kvm", "-cpu", "host", "-smp", "3", "-m", "5120",
-             "-drive", f"if=pflash,format=raw,readonly=on,file={firmware / 'OVMF_CODE_4M.fd'}",
-             "-drive", f"if=pflash,format=raw,file={variables}",
-             "-drive", f"if=virtio,format=raw,file={work / 'candidate.raw'}",
-             "-vga", "none", "-device", "virtio-vga-gl,xres=1600,yres=900",
-             "-display", f"egl-headless,rendernode={render_nodes[0]}",
-             "-nic", "none", "-monitor", "none", "-no-reboot",
-             "-serial", f"file:{artifacts / 'serial.log'}", "-serial", f"unix:{work / 'guest.sock'},server=on,wait=off",
-             "-qmp", f"unix:{work / 'qmp.sock'},server=on,wait=off"],
-            stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
-        )
+        xvfb, display = start_xvfb(log)
         try:
-            with connect(work / "qmp.sock", vm) as qmp, connect(work / "guest.sock", vm) as serial:
-                machine = Machine(qmp, serial, artifacts)
-                try:
-                    desktops(machine)
-                except Exception:
-                    try:
-                        machine.screenshot("failed.png")
-                    except (OSError, RuntimeError, ValueError) as error:
-                        print(f"Could not capture failure framebuffer: {error}", file=sys.stderr)
-                    raise
-                finally:
-                    try:
-                        _, journal = machine.run("journalctl -b --no-pager -n 1400 -o short-monotonic", 8)
-                        (artifacts / "guest-journal.log").write_text(journal + "\n")
-                    except (OSError, RuntimeError, ValueError) as error:
-                        print(f"Could not collect guest journal: {error}", file=sys.stderr)
-                    try:
-                        _, wallet = machine.run(WALLET_STATE, 12)
-                        (artifacts / "guest-wallet.log").write_text(wallet + "\n")
-                    except (OSError, RuntimeError, ValueError) as error:
-                        print(f"Could not collect wallet state: {error}", file=sys.stderr)
-                    machine.close()
+            run_vm(work, artifacts, firmware, variables, log, display)
         finally:
-            vm.terminate()
+            stop(xvfb)
+
+
+def start_xvfb(log):
+    # niri refuses software rendering, so the guest gets a virgl GPU. QEMU draws
+    # it with the host's Mesa in this private X screen, which screenshots grab.
+    read, write = os.pipe()
+    xvfb = subprocess.Popen(
+        ["Xvfb", "-displayfd", str(write), "-screen", "0", f"{WIDTH}x{HEIGHT}x24", "-nolisten", "tcp"],
+        pass_fds=(write,), stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+    )
+    os.close(write)
+    with os.fdopen(read) as reply:
+        number = reply.readline().strip()
+    if not number.isdigit():
+        stop(xvfb)
+        raise RuntimeError("Xvfb did not start; see qemu.log")
+    return xvfb, f":{number}"
+
+
+def stop(process):
+    process.terminate()
+    try:
+        process.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait(timeout=5)
+
+
+def run_vm(work, artifacts, firmware, variables, log, display):
+    vm = subprocess.Popen(
+        ["qemu-system-x86_64", "-machine", "q35,accel=kvm", "-cpu", "host", "-smp", "3", "-m", "5120",
+         "-drive", f"if=pflash,format=raw,readonly=on,file={firmware / 'OVMF_CODE_4M.fd'}",
+         "-drive", f"if=pflash,format=raw,file={variables}",
+         "-drive", f"if=virtio,format=raw,file={work / 'candidate.raw'}",
+         "-vga", "none", "-device", f"virtio-vga-gl,xres={WIDTH},yres={HEIGHT}",
+         "-display", "sdl,gl=on,window-close=off",
+         "-nic", "none", "-monitor", "none", "-no-reboot",
+         "-serial", f"file:{artifacts / 'serial.log'}", "-serial", f"unix:{work / 'guest.sock'},server=on,wait=off",
+         "-qmp", f"unix:{work / 'qmp.sock'},server=on,wait=off"],
+        stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, env={**os.environ, "DISPLAY": display},
+    )
+    try:
+        with connect(work / "qmp.sock", vm) as qmp, connect(work / "guest.sock", vm) as serial:
+            machine = Machine(qmp, serial, artifacts, display)
             try:
-                vm.wait(timeout=10)
-            except subprocess.TimeoutExpired:
-                vm.kill()
-                vm.wait(timeout=5)
+                desktops(machine)
+            except Exception:
+                try:
+                    machine.screenshot("failed.png")
+                except (OSError, RuntimeError, ValueError) as error:
+                    print(f"Could not capture failure framebuffer: {error}", file=sys.stderr)
+                raise
+            finally:
+                try:
+                    _, journal = machine.run("journalctl -b --no-pager -n 1400 -o short-monotonic", 8)
+                    (artifacts / "guest-journal.log").write_text(journal + "\n")
+                except (OSError, RuntimeError, ValueError) as error:
+                    print(f"Could not collect guest journal: {error}", file=sys.stderr)
+                try:
+                    _, wallet = machine.run(WALLET_STATE, 12)
+                    (artifacts / "guest-wallet.log").write_text(wallet + "\n")
+                except (OSError, RuntimeError, ValueError) as error:
+                    print(f"Could not collect wallet state: {error}", file=sys.stderr)
+                machine.close()
+    finally:
+        stop(vm)
 
 
 def interrupted(signum, _frame):

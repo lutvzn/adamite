@@ -9,7 +9,7 @@ if [[ $(uname -m) != x86_64 || ! -r /dev/kvm || ! -w /dev/kvm ]]; then
     echo 'Candidate validation requires x86_64 and access to /dev/kvm.' >&2
     exit 2
 fi
-for command in podman qemu-system-x86_64 python3 losetup; do
+for command in podman qemu-system-x86_64 python3 losetup Xvfb; do
     command -v "$command" >/dev/null || { echo "Missing prerequisite: $command" >&2; exit 2; }
 done
 

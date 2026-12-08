@@ -337,6 +337,10 @@ def desktops(vm):
             *) printf 'Unexpected look and feel: %s / %s\\n' "$look" "$scheme"; exit 1;;
         esac
     """)
+    vm.ready("Plasma: the panel pins Brave Origin, Dolphin and foot", USER_ENV + """
+        launchers=applications:brave-origin.desktop,applications:org.kde.dolphin.desktop,applications:foot.desktop
+        grep -Fqx "launchers=$launchers" "$home/.config/plasma-org.kde.plasma.desktop-appletsrc"
+    """, 30)
     plasma_lock(vm, password)
     time.sleep(1)
     image = vm.screenshot("plasma.png")

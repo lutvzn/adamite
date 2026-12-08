@@ -24,7 +24,11 @@ as_user noctalia plugins lint /usr/share/adamite/noctalia-plugins
 test -x /usr/bin/gtk-launch
 as_user env XDG_CURRENT_DESKTOP=niri /usr/bin/python3 \
     /usr/share/adamite/noctalia-plugins/overview-search/apps.py |
-    /usr/bin/python3 -c 'import json, sys; assert any(app["id"] == "foot.desktop" for app in json.load(sys.stdin))'
+    /usr/bin/python3 -c '
+import json, sys
+ids = {app["id"] for app in json.load(sys.stdin)}
+assert "foot.desktop" in ids, "Foot is missing"
+assert not ids & {"footclient.desktop", "foot-server.desktop"}, "foot client or server is listed"'
 printf '\nChecking Sway with --validate\n'
 as_user env WLR_BACKENDS=headless WLR_RENDERER=pixman sway --validate --config /etc/sway/config
 

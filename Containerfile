@@ -29,11 +29,18 @@ RUN --mount=type=bind,source=.github/scripts/image-packages.sh,target=/tmp/image
         brew-update.timer brew-upgrade.timer
 
 # foot from Fedora, with Adamite's config and a launcher that starts a shared
-# server on first use. The package owns foot.ini and the menu entry.
+# server on first use. The package owns foot.ini and the menu entry. Its separate
+# client and server entries are hidden from menus and search, since Foot does both.
 RUN --mount=type=bind,source=.github/scripts/image-packages.sh,target=/tmp/image-packages.sh \
     bash /tmp/image-packages.sh install foot && \
-    sed -i 's/^Exec=foot$/Exec=adamite-foot/' /usr/share/applications/foot.desktop && \
-    grep -qx 'Exec=adamite-foot' /usr/share/applications/foot.desktop
+    cd /usr/share/applications && \
+    sed -i 's/^Exec=foot$/Exec=adamite-foot/' foot.desktop && \
+    grep -qx 'Exec=adamite-foot' foot.desktop && \
+    for f in footclient.desktop foot-server.desktop; do \
+        ! grep -q '^NoDisplay=' "$f" && \
+        sed -i '/^\[Desktop Entry\]$/a NoDisplay=true' "$f" && \
+        test "$(grep -c '^NoDisplay=true$' "$f")" = 1 || exit 1; \
+    done
 COPY files/foot/foot.ini /etc/xdg/foot/foot.ini
 COPY --chmod=0755 files/foot/adamite-foot /usr/bin/adamite-foot
 COPY files/foot/adamite-foot@.socket files/foot/adamite-foot@.service /usr/lib/systemd/user/

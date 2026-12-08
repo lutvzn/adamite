@@ -173,10 +173,15 @@ as_user() {{
 
 NIRI_ENV = USER_ENV + """
 niri_msg() {
+    # A glob, not find: root can't read the user's document portal mount.
     local socket
-    socket=$(find "$runtime" -maxdepth 1 -type s -name 'niri.*.sock' -print -quit)
-    test -n "$socket" || return 1
-    as_user env NIRI_SOCKET="$socket" niri msg --json "$@"
+    for socket in "$runtime"/niri.*.sock; do
+        if [[ -S $socket ]]; then
+            as_user env NIRI_SOCKET="$socket" niri msg --json "$@"
+            return
+        fi
+    done
+    return 1
 }
 """
 

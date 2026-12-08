@@ -96,6 +96,10 @@ RUN --mount=type=bind,source=.github/scripts/image-packages.sh,target=/tmp/image
 # Noctalia has no system-wide config, so a user tmpfiles rule copies Adamite's look
 # (bar, wallpaper and turquoise palette) to ~/.config/noctalia at login, if that's missing or empty.
 # The bundled overview plugin stays in the image so updates don't replace anything in a user's home.
+# niri shares screens and windows through xdg-desktop-portal-gnome. File dialogs stay on
+# the GTK portal, since GNOME's portal would need Nautilus for them. The portal depends on
+# oo7, whose Secret Service must stay off so KWallet remains the only one; the build fails
+# if a preset ever enables it.
 COPY files/noctalia.service /usr/lib/systemd/user/noctalia.service
 COPY files/xwaylandvideobridge-plasma-only.conf \
      /usr/lib/systemd/user/app-org.kde.xwaylandvideobridge@autostart.service.d/plasma-only.conf
@@ -108,7 +112,12 @@ COPY files/noctalia/adamite-noctalia.conf /usr/share/user-tmpfiles.d/adamite-noc
 RUN --mount=type=bind,source=.github/scripts/image-packages.sh,target=/tmp/image-packages.sh \
     --mount=type=bind,source=keys,target=/run/adamite-keys \
     bash /tmp/image-packages.sh install sessions && \
-    systemctl --global enable noctalia.service
+    systemctl --global enable noctalia.service && \
+    f=/usr/share/xdg-desktop-portal/niri-portals.conf && \
+    ! grep -q FileChooser "$f" && \
+    sed -i '/^default=/a org.freedesktop.impl.portal.FileChooser=gtk;' "$f" && \
+    test "$(grep -c '^org.freedesktop.impl.portal.FileChooser=gtk;$' "$f")" = 1 && \
+    test "$(systemctl --global is-enabled oo7-daemon.service)" = disabled
 
 # Sway (tiling) and labwc (stacking) as two more Noctalia sessions, from Fedora. Both
 # use the wlroots that's already in the image, so they add about 2 MB.

@@ -92,7 +92,7 @@ Keep an offline backup and never commit the private key. Each build checks that 
 
 ### Checking a release
 
-The workflow attaches VM screenshots and diagnostics to the run. It checks password login and lock/unlock in Plasma and niri, Noctalia startup, KWallet availability, Brave startup, and whether the Plasma portal advertises screen capture. It does not check saved-login reuse or actual video frames. For those, test **Plasma and one Noctalia session** in a disposable VM:
+The workflow attaches VM screenshots and diagnostics to the run. It checks password login and lock/unlock in Plasma and niri, Noctalia startup, KWallet availability, Brave startup, and whether the Plasma and niri portals advertise screen capture. It does not check saved-login reuse or actual video frames. For those, test **Plasma and one Noctalia session** in a disposable VM:
 
 1. Sign in from the login screen with a password. Lock, then unlock with that password.
 2. Save a dummy website login in Brave, then sign out and sign into the other session. Confirm Brave can still use the saved login without opening a different KWallet.
@@ -160,7 +160,7 @@ Adamite adds four sessions next to Plasma in the login screen: Hyprland, niri, S
 
 KDE apps such as Dolphin use Adamite Dark by default in all four login sessions. If you've saved a different KDE colour scheme or set `QT_QPA_PLATFORMTHEME` yourself (for example, to `qt6ct`), your choice still wins.
 
-- Noctalia, niri, xwayland-satellite, Sway, labwc and xdg-desktop-portal-wlr (screen sharing and screenshots under Sway and labwc) come from the Fedora repos. Sway and labwc reuse the wlroots library that's already in the image, so together they add about 2 MB.
+- Noctalia, niri, xwayland-satellite, Sway, labwc and xdg-desktop-portal-wlr (screen sharing and screenshots under Sway and labwc) come from the Fedora repos. So does xdg-desktop-portal-gnome, which niri uses to share whole screens or single windows (about 14 MB with its dependencies). File dialogs in niri still use the GTK portal, so it doesn't need Nautilus. It depends on oo7, whose Secret Service stays disabled: KWallet remains the only secret store in every session. Sway and labwc reuse the wlroots library that's already in the image, so together they add about 2 MB.
 - Hyprland, its libraries, xdg-desktop-portal-hyprland (screen sharing and screenshots under Hyprland) and hyprland-guiutils (its dialogs and run prompt) aren't in Fedora. They come from [lutvzn/adamite-pkgs](https://github.com/lutvzn/adamite-pkgs), which builds them from pinned upstream sources on GitHub Actions and publishes them at `pkgs.adamite.org`. The image checks them against that repo's key in [`keys/`](./keys/) instead of using someone else's COPR. That build leaves out hyprpm (plugins) and Hyprland's 48 MB of default wallpapers.
 - `noctalia.service` starts Noctalia with Hyprland and niri, so you can keep using their own default configs. It never starts in Plasma. If your own config also starts `noctalia`, the service skips itself.
 - Sway and labwc don't start a systemd session, so Adamite's default configs for them start Noctalia themselves. Keep that line if you write your own config.

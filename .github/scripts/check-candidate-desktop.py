@@ -439,6 +439,14 @@ def desktops(vm):
         ! grep -E '{foot}' <<< "$windows"
     """, 25)
     wallet_open(vm, "niri")
+    # GNOME's portal shares through niri itself; it brings oo7, which must stay off.
+    vm.ready("niri: the live ScreenCast portal advertises monitor and window capture", USER_ENV + """
+        types=$(as_user busctl --user --timeout=8s get-property org.freedesktop.portal.Desktop \\
+            /org/freedesktop/portal/desktop org.freedesktop.portal.ScreenCast AvailableSourceTypes)
+        test "${types%% *}" = u
+        test $(( ${types#* } & 3 )) -eq 3
+        ! as_user systemctl --user is-active --quiet oo7-daemon.service
+    """, 35)
     vm.key("meta_l", "alt", "l")
     locked = f"loginctl show-session {shlex.quote(niri)} -p LockedHint --value"
     vm.ready("Noctalia locked niri through the shipped shortcut", f'test "$({locked})" = yes', 25)

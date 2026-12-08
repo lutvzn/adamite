@@ -74,7 +74,7 @@ jobs:
           # niri refuses software rendering, so the VM gets a virgl GPU that QEMU
           # draws with Mesa in an Xvfb screen, which is also where screenshots come from.
           sudo apt-get install --no-install-recommends -y qemu-system-x86 ovmf python3 \
-            qemu-system-modules-opengl qemu-system-gui xvfb libgl1-mesa-dri python3-pil
+            qemu-system-modules-opengl qemu-system-gui xvfb xdotool libgl1-mesa-dri python3-pil
 
       - name: Validate and boot candidate
         if: steps.inputs.outputs.changed == 'true'

@@ -185,6 +185,18 @@ niri_msg() {
     done
     return 1
 }
+noctalia_msg() {
+    # Noctalia names its IPC socket after the Wayland display it runs on.
+    local socket display
+    for socket in "$runtime"/noctalia-wayland-*.sock; do
+        if [[ -S $socket ]]; then
+            display=${socket#"$runtime"/noctalia-}
+            as_user env WAYLAND_DISPLAY="${display%.sock}" noctalia msg "$@"
+            return
+        fi
+    done
+    return 1
+}
 """
 
 
@@ -375,7 +387,7 @@ def desktops(vm):
         as_user systemctl --user is-active --quiet noctalia.service
         test ! -e "$home/.config/niri/config.kdl"
         niri_msg layers | grep -F 'noctalia-bar'
-        as_user noctalia msg config-get theme.custom_palette | grep -F Adamite
+        noctalia_msg config-get theme.custom_palette | grep -F Adamite
     """)
     vm.screenshot("niri.png")
     windows = NIRI_ENV + "\nniri_msg windows"
@@ -389,11 +401,11 @@ def desktops(vm):
     """, 25)
     overview_search = NIRI_ENV + """
         niri_msg overview-state | grep -Eq '"is_open"[[:space:]]*:[[:space:]]*true'
-        as_user noctalia msg status | grep -F '"adamite/overview-search:results"'
+        noctalia_msg status | grep -F '"adamite/overview-search:results"'
     """
     overview_closed = NIRI_ENV + """
         niri_msg overview-state | grep -Eq '"is_open"[[:space:]]*:[[:space:]]*false'
-        as_user noctalia msg status | grep -Eq '"panelOpen"[[:space:]]*:[[:space:]]*false'
+        noctalia_msg status | grep -Eq '"panelOpen"[[:space:]]*:[[:space:]]*false'
     """
     vm.key("meta_l", "o")
     vm.ready("niri: opening overview focuses the bundled search", overview_search, 25)
@@ -475,15 +487,23 @@ def run_vm(work, artifacts, firmware, variables, log, display):
          "-drive", f"if=pflash,format=raw,file={variables}",
          "-drive", f"if=virtio,format=raw,file={work / 'candidate.raw'}",
          "-vga", "none", "-device", f"virtio-vga-gl,xres={WIDTH},yres={HEIGHT}",
-         # Full screen keeps QEMU's window exactly on Xvfb's screen as the guest
-         # changes mode; a normal window keeps its text-mode position.
-         "-display", "sdl,gl=on,window-close=off", "-full-screen",
+         # Not -full-screen: with no window manager, SDL never resizes that window,
+         # so the guest is told its monitor is the 640x480 startup size.
+         "-display", "sdl,gl=on,window-close=off",
          "-nic", "none", "-monitor", "none", "-no-reboot",
          "-serial", f"file:{artifacts / 'serial.log'}", "-serial", f"unix:{work / 'guest.sock'},server=on,wait=off",
          "-qmp", f"unix:{work / 'qmp.sock'},server=on,wait=off"],
         stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, env={**os.environ, "DISPLAY": display},
     )
     try:
+        # SDL centers the startup window, which would then grow off the screen's
+        # edge. Pin it to the corner so it always covers what screenshots grab.
+        try:
+            subprocess.run(["xdotool", "search", "--sync", "--pid", str(vm.pid), "windowmove", "--sync", "%@", "0", "0"],
+                           stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+                           env={**os.environ, "DISPLAY": display}, timeout=30, check=True)
+        except subprocess.SubprocessError as error:
+            raise RuntimeError(f"Could not place the VM window: {error}") from error
         with connect(work / "qmp.sock", vm) as qmp, connect(work / "guest.sock", vm) as serial:
             machine = Machine(qmp, serial, artifacts, display)
             try:

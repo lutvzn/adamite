@@ -426,6 +426,11 @@ def main(work, artifacts):
     # raw disk directly; there is no second disk copy or host storage passthrough.
     firmware = Path("/usr/share/OVMF")
     variables = work / "OVMF_VARS.fd"
+    # niri refuses software rendering, so the guest needs a virgl GPU, which
+    # QEMU draws through a host render node (vgem on GPU-less CI runners).
+    render_nodes = sorted(Path("/dev/dri").glob("renderD*"))
+    if not render_nodes:
+        raise RuntimeError("No /dev/dri render node for the VM's 3D display; on CI, run 'modprobe vgem'")
     variables.write_bytes((firmware / "OVMF_VARS_4M.fd").read_bytes())
     with (artifacts / "qemu.log").open("w") as log:
         vm = subprocess.Popen(
@@ -433,7 +438,8 @@ def main(work, artifacts):
              "-drive", f"if=pflash,format=raw,readonly=on,file={firmware / 'OVMF_CODE_4M.fd'}",
              "-drive", f"if=pflash,format=raw,file={variables}",
              "-drive", f"if=virtio,format=raw,file={work / 'candidate.raw'}",
-             "-vga", "none", "-device", "virtio-vga,xres=1600,yres=900", "-display", "none",
+             "-vga", "none", "-device", "virtio-vga-gl,xres=1600,yres=900",
+             "-display", f"egl-headless,rendernode={render_nodes[0]}",
              "-nic", "none", "-monitor", "none", "-no-reboot",
              "-serial", f"file:{artifacts / 'serial.log'}", "-serial", f"unix:{work / 'guest.sock'},server=on,wait=off",
              "-qmp", f"unix:{work / 'qmp.sock'},server=on,wait=off"],

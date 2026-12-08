@@ -71,7 +71,11 @@ jobs:
             sudo rm -rf -- /usr/local/lib/android /usr/share/dotnet
           fi
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -y qemu-system-x86 ovmf python3
+          sudo apt-get install --no-install-recommends -y qemu-system-x86 ovmf python3 \
+            qemu-system-modules-opengl libegl1 libegl-mesa0 libgbm1 libgl1-mesa-dri
+          # The runner has no GPU, and niri refuses software rendering. vgem gives
+          # QEMU a render node, so it can hand the VM a virgl GPU drawn by Mesa.
+          sudo modprobe vgem
 
       - name: Validate and boot candidate
         if: steps.inputs.outputs.changed == 'true'

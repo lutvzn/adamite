@@ -393,6 +393,8 @@ def desktops(vm):
         niri_msg layers | grep -F 'noctalia-bar'
         noctalia_msg config-get theme.custom_palette | grep -F Adamite
         test "$(noctalia_msg config-get shell.setup_wizard_enabled)" = false
+        # Outside the overview the bundled plugin keeps the dock hidden.
+        test "$(noctalia_msg config-get dock.enabled)" = false
     """)
     vm.screenshot("niri.png")
     windows = NIRI_ENV + "\nniri_msg windows"
@@ -407,10 +409,12 @@ def desktops(vm):
     overview_search = NIRI_ENV + """
         niri_msg overview-state | grep -Eq '"is_open"[[:space:]]*:[[:space:]]*true'
         noctalia_msg status | grep -F '"adamite/overview-search:results"'
+        test "$(noctalia_msg config-get dock.enabled)" = true
     """
     overview_closed = NIRI_ENV + """
         niri_msg overview-state | grep -Eq '"is_open"[[:space:]]*:[[:space:]]*false'
         noctalia_msg status | grep -Eq '"panelOpen"[[:space:]]*:[[:space:]]*false'
+        test "$(noctalia_msg config-get dock.enabled)" = false
     """
     vm.key("meta_l", "o")
     vm.ready("niri: opening overview focuses the bundled search", overview_search, 25)

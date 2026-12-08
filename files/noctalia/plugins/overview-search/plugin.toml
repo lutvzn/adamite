@@ -1,7 +1,7 @@
 id = "adamite/overview-search"
 name = "Overview Search"
 description = "Search and launch applications directly in Niri's overview."
-version = "0.2.2"
+version = "0.3.0"
 plugin_api = 54
 icon = "search"
 

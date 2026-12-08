@@ -125,7 +125,7 @@ Adamite's accent colour is the logo's turquoise, `#40e0d0`, with the darker `#0c
 - **Login screen:** the Adamite theme, set in `/etc/xdg/kdeglobals`. Settings you applied to the login screen yourself still win.
 - **Hyprland, niri, Sway and labwc:** the same look in Adamite's default configs: 10 px gaps, 2 px turquoise borders around the focused window, dark grey ones around the rest, and, except in Sway, which can't draw them, 12 px rounded corners and soft shadows. Only labwc has title bars.
 - **foot:** MesloLGS NF at 11 pt and Adamite's terminal colours, matching Noctalia's palette, in [`/etc/xdg/foot/foot.ini`](./files/foot/foot.ini). Your own `~/.config/foot/foot.ini` replaces it.
-- **Noctalia:** a full-width bar, a bottom dock that hides when the workspace has windows, a top-centred launcher with an app grid, and the Scarlet Tree wallpaper with an "Adamite" palette (dark and light). Since those are already chosen, Noctalia's welcome wizard doesn't open on first login. Noctalia has no system-wide config, so these defaults are copied to `~/.config/noctalia` at login if that folder is missing or empty. If you already have one, you can switch to Adamite's with `mv ~/.config/noctalia ~/.config/noctalia.bak && cp -r /usr/share/adamite/noctalia ~/.config/noctalia`. Anything you changed in Noctalia's settings is stored in `~/.local/state/noctalia/settings.toml` and still wins.
+- **Noctalia:** a full-width bar, a bottom dock (only in the overview in niri; elsewhere it hides when the workspace has windows), a top-centred launcher with an app grid, and the Scarlet Tree wallpaper with an "Adamite" palette (dark and light). Since those are already chosen, Noctalia's welcome wizard doesn't open on first login. Noctalia has no system-wide config, so these defaults are copied to `~/.config/noctalia` at login if that folder is missing or empty. If you already have one, you can switch to Adamite's with `mv ~/.config/noctalia ~/.config/noctalia.bak && cp -r /usr/share/adamite/noctalia ~/.config/noctalia`. Anything you changed in Noctalia's settings is stored in `~/.local/state/noctalia/settings.toml` and still wins.
 
 If you pick an Adamite theme in Plasma yourself and later switch back to stock Anatase, choose another theme there, since Anatase doesn't have Adamite's.
 
@@ -177,6 +177,8 @@ Each session starts with Adamite's default config: [`/etc/xdg/hypr/hyprland.lua`
 - All four share one look that matches Noctalia (see [Colours](#colours)). In Hyprland, Sway and labwc, Noctalia's colours apply instead once you enable that compositor's template in Noctalia's settings. Sway picks them up on reload (Super+Shift+C) and labwc after `labwc -r`.
 
 In niri, **Super+O** opens the overview with app search already focused. Type to see installed apps in the overview, pick one with the arrow keys or Tab, and press Enter to launch. Before you type, the arrow keys move around the overview as usual. Esc closes the overview. **Super+D** still opens the regular Noctalia launcher.
+
+The same plugin shows Noctalia's dock only while the overview is open. Noctalia saves showing or hiding the dock as a setting, so the plugin turns it back on when you log into another Noctalia session, unless you hid it there yourself. If you disable the plugin while the dock is hidden, bring it back with `noctalia msg dock-show`.
 
 Overview search is enabled in Adamite's fresh Noctalia config. If you already have a Noctalia config, keep it and opt in from a running Noctalia session:
 

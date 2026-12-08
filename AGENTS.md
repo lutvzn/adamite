@@ -74,6 +74,7 @@ Then wait for the user to confirm. If unsure whether something affects compatibi
 ## Working rules for agents
 
 - **Never run `update.sh`** or `bootc switch`/`bootc update` on your own. They modify the host system and need root. Tell the user the command instead. Never run it inside a Space/container either.
+- **Ask before starting a CI build** (`gh workflow run build.yml` or re-running a run), unless the task is fixing CI itself. A green build signs and publishes `ghcr.io/<owner>/adamite:latest`, so it's a release, not just a test.
 - To check a change without deploying it, a plain build is enough:
   `podman build --pull=always -f Containerfile -t localhost/adamite-test .`
 - Keep examples self-contained and consistent with each other (same cleanup step, same `install_weak_deps=False` style).

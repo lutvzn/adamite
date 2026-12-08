@@ -499,10 +499,14 @@ def run_vm(work, artifacts, firmware, variables, log, display):
     try:
         # SDL centers the startup window, which would then grow off the screen's
         # edge. Pin it to the corner so it always covers what screenshots grab.
+        # Two calls: a chained command would be read as search's name pattern.
+        xdotool = {"stdin": subprocess.DEVNULL, "stderr": log, "env": {**os.environ, "DISPLAY": display},
+                   "timeout": 30, "check": True}
         try:
-            subprocess.run(["xdotool", "search", "--sync", "--pid", str(vm.pid), "windowmove", "--sync", "%@", "0", "0"],
-                           stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
-                           env={**os.environ, "DISPLAY": display}, timeout=30, check=True)
+            windows = subprocess.run(["xdotool", "search", "--sync", "--pid", str(vm.pid)],
+                                     stdout=subprocess.PIPE, text=True, **xdotool).stdout.split()
+            for window in windows:
+                subprocess.run(["xdotool", "windowmove", "--sync", window, "0", "0"], stdout=log, **xdotool)
         except subprocess.SubprocessError as error:
             raise RuntimeError(f"Could not place the VM window: {error}") from error
         with connect(work / "qmp.sock", vm) as qmp, connect(work / "guest.sock", vm) as serial:

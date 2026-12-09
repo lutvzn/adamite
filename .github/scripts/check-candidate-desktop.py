@@ -316,11 +316,11 @@ def nix(vm):
         systemctl is-active --quiet nix-daemon.socket
         echo "$path"
     """, 60)
-    # Builds run in the daemon's sandbox, whose /bin/sh comes from the host.
+    # Builds run in the daemon's sandbox, whose /bin/sh comes from the host; it has no cat.
     vm.check("Nix: a normal user builds a derivation in the sandbox", USER_ENV + r"""
         out=$(cd / && as_user nix build --no-link --print-out-paths --impure --expr '
             derivation { name = "adamite-sandbox"; system = builtins.currentSystem;
-              builder = "/bin/sh"; args = ["-c" "cat /proc/self/uid_map > $out"]; }')
+              builder = "/bin/sh"; args = ["-c" "while read l; do echo $l; done < /proc/self/uid_map > $out"]; }')
         cat "$out"
     """, 60)
     # "unix" also contains "nix", so match Nix commands and paths only.

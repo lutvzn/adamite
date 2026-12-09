@@ -155,7 +155,7 @@ nix shell nixpkgs#cowsay        # try something without installing it
 nix-collect-garbage -d          # free space in /var/lib/nix
 ```
 
-The classic commands (`nix-env`, `nix-shell`, `nix-build`) are included too. SELinux stays enforcing; store files carry the `/var/lib` label rather than Nix-specific ones.
+The classic commands (`nix-env`, `nix-shell`, `nix-build`) are included too. SELinux stays enforcing. A one-line module in [`files/nix/`](./files/nix/) labels the daemon's socket; store files carry the `/var/lib` label rather than Nix-specific ones.
 
 ## Extra apps
 

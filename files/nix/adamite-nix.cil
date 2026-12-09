@@ -1,0 +1,3 @@
+; Fedora's policy has no rules for /nix, so systemd would label nix-daemon's socket
+; default_t, which it isn't allowed to create. Give it the usual runtime socket label.
+(filecon "/nix/var/nix/daemon-socket(/.*)?" any (system_u object_r var_run_t ((s0) (s0))))

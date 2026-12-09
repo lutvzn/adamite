@@ -33,10 +33,14 @@ RUN --mount=type=bind,source=.github/scripts/image-packages.sh,target=/tmp/image
 # survives updates. The daemon only starts on first use, through its socket.
 # Fedora's tmpfiles rules still run on the image's /nix before the mount, so create the
 # directories they expect here; otherwise they'd fail on the read-only path at boot.
+# A one-line SELinux module labels the daemon's socket so systemd may create it;
+# SELinux stays enforcing.
 COPY files/nix/nix.mount /usr/lib/systemd/system/nix.mount
 COPY files/nix/adamite-nix.conf /usr/lib/tmpfiles.d/adamite-nix.conf
 RUN --mount=type=bind,source=.github/scripts/image-packages.sh,target=/tmp/image-packages.sh \
+    --mount=type=bind,source=files/nix/adamite-nix.cil,target=/tmp/adamite-nix.cil \
     bash /tmp/image-packages.sh install nix && \
+    semodule -i /tmp/adamite-nix.cil && \
     install -d -m 0755 /nix/var/nix/daemon-socket /nix/var/nix/builds && \
     systemctl enable nix-daemon.socket
 

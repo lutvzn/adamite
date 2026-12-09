@@ -33,6 +33,7 @@ printf '\nChecking the Nix socket, mount and directories for tmpfiles\n'
 test "$(systemctl is-enabled nix-daemon.socket)" = enabled
 test -d /nix/var/nix/daemon-socket && test -d /nix/var/nix/builds
 systemd-analyze verify --man=no /usr/lib/systemd/system/nix.mount
+[[ $(matchpathcon -n /nix/var/nix/daemon-socket/socket) == *:var_run_t:* ]]
 printf '\nChecking Sway with --validate\n'
 as_user env WLR_BACKENDS=headless WLR_RENDERER=pixman sway --validate --config /etc/sway/config
 

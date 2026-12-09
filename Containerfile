@@ -28,6 +28,18 @@ RUN --mount=type=bind,source=.github/scripts/image-packages.sh,target=/tmp/image
     systemctl enable brew-proxy-setup.service brew-proxy-fix-ownership.service \
         brew-update.timer brew-upgrade.timer
 
+# Nix from Fedora, in multi-user mode with flakes on (Fedora's default nix.conf).
+# /nix is read-only in the image, so nix.mount binds /var/lib/nix over it and the store
+# survives updates. The daemon only starts on first use, through its socket.
+# Fedora's tmpfiles rules still run on the image's /nix before the mount, so create the
+# directories they expect here; otherwise they'd fail on the read-only path at boot.
+COPY files/nix/nix.mount /usr/lib/systemd/system/nix.mount
+COPY files/nix/adamite-nix.conf /usr/lib/tmpfiles.d/adamite-nix.conf
+RUN --mount=type=bind,source=.github/scripts/image-packages.sh,target=/tmp/image-packages.sh \
+    bash /tmp/image-packages.sh install nix && \
+    install -d -m 0755 /nix/var/nix/daemon-socket /nix/var/nix/builds && \
+    systemctl enable nix-daemon.socket
+
 # foot from Fedora, with Adamite's config and a launcher that starts a shared
 # server on first use. The package owns foot.ini and the menu entry. Its separate
 # client and server entries are hidden from menus and search, since Foot does both.

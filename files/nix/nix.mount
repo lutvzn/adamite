@@ -1,0 +1,15 @@
+# The image's /nix is read-only, so bind the writable store in /var/lib/nix over it.
+# nix-daemon.socket pulls this in through its RequiresMountsFor=/nix/store.
+[Unit]
+Description=Nix store
+DefaultDependencies=no
+# tmpfiles creates /var/lib/nix, so mount after it.
+After=systemd-tmpfiles-setup.service
+Conflicts=umount.target
+Before=umount.target
+
+[Mount]
+What=/var/lib/nix
+Where=/nix
+Type=none
+Options=bind

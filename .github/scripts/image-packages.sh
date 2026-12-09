@@ -29,7 +29,7 @@ add_adamite_repo() {
 
 # Keep each batch in the same transaction as its Containerfile install. Only the
 # named arguments are fingerprinted; repo allowlists can also include dependencies.
-batches=(homebrew foot brave netbird sessions sway-labwc wayland-tools ffmpeg)
+batches=(homebrew nix foot brave netbird sessions sway-labwc wayland-tools ffmpeg)
 
 # shellcheck disable=SC2016
 define_batch() {
@@ -40,6 +40,9 @@ define_batch() {
                 'https://download.copr.fedorainfracloud.org/results/secureblue/packages/fedora-$releasever-$basearch/' \
                 secureblue-copr.gpg 'homebrew,brew-proxy*'
             packages=(homebrew brew-proxy brew-proxy-selinux)
+            ;;
+        nix)
+            packages=(nix-core nix-daemon nix-legacy)
             ;;
         foot)
             packages=(foot)

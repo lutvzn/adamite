@@ -22,7 +22,7 @@ Restart, then select a session at the login screen. `i.adamite.org/adamite` is a
 
 ### Go back
 
-To boot the previous deployment, run `sudo bootc rollback` and restart. To follow stock Anatase again, run `sudo bootc switch i.anatase.org/anatase:stable` and restart. These commands don't undo changes in your home directory: Noctalia settings and user compositor configs remain. If you picked an Adamite Plasma theme yourself, select a stock theme after switching back. Plasma on both images uses KWallet, so switching between them doesn't change your wallet.
+To boot the previous deployment, run `sudo bootc rollback` and restart. To follow stock Anatase again, run `sudo bootc switch i.anatase.org/anatase:stable` and restart. These commands don't undo changes in your home directory: Noctalia settings and user compositor configs remain. If you picked an Adamite Plasma theme yourself, select a stock theme after switching back. Plasma on both images uses KWallet, so switching between them doesn't change your wallet. The Nix store in `/var/lib/nix` also stays behind; delete it with `sudo rm -rf /var/lib/nix` if you don't need it.
 
 ### Verified installation
 
@@ -144,6 +144,18 @@ Adamite ships [Homebrew](https://brew.sh/) with [brew-proxy](https://codeberg.or
 - `brew install` and `brew uninstall` always ask for admin authentication. For several changes in a row, use `run0 -u linuxbrew`.
 
 Brew is set up on first boot. `brew-update.timer` and `brew-upgrade.timer` keep it updated automatically.
+
+## Nix
+
+Adamite ships [Nix](https://nixos.org/) from the Fedora repos, in multi-user mode with flakes and the `nix` command enabled. The image's `/nix` is read-only, so `nix.mount` binds `/var/lib/nix` over it, and your store and profiles survive image updates. `nix-daemon` starts the first time you run a `nix` command.
+
+```bash
+nix profile add nixpkgs#hello   # install into your profile
+nix shell nixpkgs#cowsay        # try something without installing it
+nix-collect-garbage -d          # free space in /var/lib/nix
+```
+
+The classic commands (`nix-env`, `nix-shell`, `nix-build`) are included too. SELinux stays enforcing; store files carry the `/var/lib` label rather than Nix-specific ones.
 
 ## Extra apps
 

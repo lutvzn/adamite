@@ -28,7 +28,7 @@ On this Acer Nitro ANV15-52, Intel drives the panel and NVIDIA HDMI is disconnec
         *) echo 'Run this from a Linux text VT, not a graphical terminal.' >&2; exit 1 ;;
     esac
     awk '/^```bash rtx-rebind$/{run=1; next} run && /^```$/{exit} run' \
-        notes/bazzite-optimizations.md | sudo bash 2>&1 | tee "$HOME/rtx-rtd3-test.log"
+        documentation/notes/bazzite-optimizations.md | sudo bash 2>&1 | tee "$HOME/rtx-rtd3-test.log"
 )
 ```
 

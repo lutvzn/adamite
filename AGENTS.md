@@ -24,6 +24,7 @@ container generally works here.
 | `update.sh` | Local build + `bootc switch` to the built image. Runs as root and changes the running system. |
 | `.github/workflows/build.yml` | CI build and push to GHCR. Only rebuilds when the Anatase version or the commit changes. |
 | `readme.md` | User-facing docs. |
+| `documentation/` | Testing guide (`TESTING.md`), research notes (`notes/`) and task write-ups (`tasks/`). |
 
 ## Core goals
 
@@ -77,6 +78,7 @@ Then wait for the user to confirm. If unsure whether something affects compatibi
 - **Ask before starting a CI build** (`gh workflow run build.yml` or re-running a run), unless the task is fixing CI itself. A green build signs and publishes `ghcr.io/<owner>/adamite:latest`, so it's a release, not just a test.
 - To check a change without deploying it, a plain build is enough:
   `podman build --pull=always -f Containerfile -t localhost/adamite-test .`
+- [documentation/TESTING.md](./documentation/TESTING.md) describes the CI checks, how to debug a failed run, and the manual tests. Update it when you add or change a check.
 - Keep examples self-contained and consistent with each other (same cleanup step, same `install_weak_deps=False` style).
 - Keep docs in sync. If behavior changes, update `readme.md` in the same change.
 - Keep commits small and focused, with messages in the imperative mood (matching the existing history).

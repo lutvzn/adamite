@@ -1,3 +1,10 @@
-; Fedora's policy has no rules for /nix, so systemd would label nix-daemon's socket
-; default_t, which it isn't allowed to create. Give it the usual runtime socket label.
+; Fedora's policy has no rules for /nix, and nix.mount makes the same files reachable
+; through /nix and /var/lib/nix, so give both paths the same labels; a relabel through
+; either then agrees. Store paths inherit the store's label when Nix creates them.
+; bin_t, like /usr/bin, so systemd can start Nix programs as services.
+(filecon "/nix(/.*)?" any (system_u object_r var_lib_t ((s0) (s0))))
+(filecon "/nix/store(/.*)?" any (system_u object_r bin_t ((s0) (s0))))
+(filecon "/var/lib/nix/store(/.*)?" any (system_u object_r bin_t ((s0) (s0))))
+; The daemon's socket, which systemd creates and must be able to replace.
 (filecon "/nix/var/nix/daemon-socket(/.*)?" any (system_u object_r var_run_t ((s0) (s0))))
+(filecon "/var/lib/nix/var/nix/daemon-socket(/.*)?" any (system_u object_r var_run_t ((s0) (s0))))

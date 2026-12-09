@@ -155,7 +155,7 @@ nix shell nixpkgs#cowsay        # try something without installing it
 nix-collect-garbage -d          # free space in /var/lib/nix
 ```
 
-The classic commands (`nix-env`, `nix-shell`, `nix-build`) are included too. SELinux stays enforcing. A one-line module in [`files/nix/`](./files/nix/) labels the daemon's socket; store files carry the `/var/lib` label rather than Nix-specific ones. Graphical apps that need OpenGL or Vulkan can't find the host's GPU drivers, which is a general Nix limitation outside NixOS; install those from Fedora or Flathub instead.
+The classic commands (`nix-env`, `nix-shell`, `nix-build`) are included too. SELinux stays enforcing. A small module in [`files/nix/`](./files/nix/) labels the store like `/usr/bin`, so system services can run Nix programs, and labels the daemon's socket. Graphical apps that need OpenGL or Vulkan can't find the host's GPU drivers, which is a general Nix limitation outside NixOS; install those from Fedora or Flathub instead.
 
 ## Extra apps
 

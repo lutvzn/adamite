@@ -292,6 +292,37 @@ def brave(vm, desktop):
     """, 35)
 
 
+def nix(vm):
+    # The VM has no network, so add a local file instead of fetching from nixpkgs.
+    # A normal user can't write /nix, so this goes through nix-daemon.
+    vm.check("Nix: /nix is /var/lib/nix and its tmpfiles rules ran cleanly", """
+        systemctl is-active --quiet nix.mount
+        test "$(stat -c %d:%i /nix)" = "$(stat -c %d:%i /var/lib/nix)"
+        if journalctl -b -o cat --no-pager -u systemd-tmpfiles-setup.service | grep -F /nix; then
+            exit 1
+        fi
+    """)
+    vm.check("Nix: a normal user adds to the store and evaluates through the daemon", USER_ENV + """
+        file=$(mktemp)
+        echo adamite > "$file"
+        chmod 0644 "$file"
+        path=$(cd / && as_user nix-store --add "$file")
+        rm -f "$file"
+        test "$(cat "$path")" = adamite
+        as_user nix-store --verify-path "$path"
+        test "$(cd / && as_user nix eval --raw --expr '"ok"')" = ok
+        systemctl is-active --quiet nix-daemon.socket
+        echo "$path"
+    """, 60)
+    # "unix" also contains "nix", so match Nix commands and paths only.
+    vm.check("Nix: SELinux denied nothing", """
+        if { cat /var/log/audit/audit.log 2>/dev/null || true; journalctl -b -o cat --no-pager; } |
+            grep -E 'avc: +denied' | grep -E 'comm="nix|/nix/|/var/lib/nix'; then
+            exit 1
+        fi
+    """, 30)
+
+
 def desktops(vm):
     vm.boot()
     vm.check("Booted the Adamite bootc deployment", """
@@ -316,6 +347,7 @@ def desktops(vm):
         printf '%s:%s\\n' {USER} {password} | chpasswd
         systemctl start --no-block graphical.target
     """, 25)
+    nix(vm)
     plasma = login(vm, service, password)
     vm.ready("Plasma finished starting, with KWin and Adamite's look and feel", USER_ENV + """
         test -S "$runtime/bus"

@@ -29,6 +29,10 @@ import json, sys
 ids = {app["id"] for app in json.load(sys.stdin)}
 assert "foot.desktop" in ids, "Foot is missing"
 assert not ids & {"footclient.desktop", "foot-server.desktop"}, "foot client or server is listed"'
+printf '\nChecking the Nix socket, mount and directories for tmpfiles\n'
+test "$(systemctl is-enabled nix-daemon.socket)" = enabled
+test -d /nix/var/nix/daemon-socket && test -d /nix/var/nix/builds
+systemd-analyze verify --man=no /usr/lib/systemd/system/nix.mount
 printf '\nChecking Sway with --validate\n'
 as_user env WLR_BACKENDS=headless WLR_RENDERER=pixman sway --validate --config /etc/sway/config
 

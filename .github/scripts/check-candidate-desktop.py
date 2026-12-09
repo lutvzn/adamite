@@ -298,6 +298,8 @@ def nix(vm):
     vm.check("Nix: /nix is /var/lib/nix and its tmpfiles rules ran cleanly", """
         systemctl is-active --quiet nix.mount
         test "$(stat -c %d:%i /nix)" = "$(stat -c %d:%i /var/lib/nix)"
+        # Before any client runs: flake commands open the store before the daemon.
+        test "$(stat -c '%a %U %G' /nix/store)" = '1775 root nixbld'
         if journalctl -b -o cat --no-pager -u systemd-tmpfiles-setup.service | grep -F /nix; then
             exit 1
         fi

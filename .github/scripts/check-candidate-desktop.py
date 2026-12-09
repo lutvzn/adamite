@@ -326,14 +326,22 @@ def nix(vm):
     # The store is labeled bin_t, so systemd may start a program from it as a service.
     vm.check("Nix: a system service runs a program from the store", USER_ENV + """
         file=$(mktemp -d)/nix-service-probe
-        printf '#!/bin/sh\\necho adamite-service\\n' > "$file"
+        printf '#!/bin/sh\\nexit 42\\n' > "$file"
         chmod 0755 "$file"
         chmod 0755 "$(dirname "$file")"
         path=$(cd / && as_user nix-store --add "$file")
         rm -rf "$(dirname "$file")"
         ls -Z "$path"
         [[ $(stat -c %C "$path") == *:bin_t:* ]]
-        test "$(systemd-run --collect --wait --pipe --quiet "$path")" = adamite-service
+        # The checks run in the debug shell, whose serial tty --pipe can't hand over,
+        # so the probe reports through its exit status: 42 means it ran, 203 it couldn't.
+        rc=0
+        systemd-run --collect --wait --quiet --unit=adamite-nix-probe "$path" || rc=$?
+        if [[ $rc != 42 ]]; then
+            echo "systemd-run exited $rc"
+            journalctl -b -o cat --no-pager -u adamite-nix-probe.service | tail -n 5
+            exit 1
+        fi
     """, 60)
     # "unix" also contains "nix", so match Nix commands and paths only. systemd shows
     # a command it's about to start as "(name)".

@@ -42,7 +42,8 @@ define_batch() {
             packages=(homebrew brew-proxy brew-proxy-selinux)
             ;;
         nix)
-            packages=(nix-core nix-daemon nix-legacy)
+            # The build sandbox's /bin/sh is busybox, only a weak dependency of nix-core.
+            packages=(nix-core nix-daemon nix-legacy busybox)
             ;;
         foot)
             packages=(foot)

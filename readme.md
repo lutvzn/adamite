@@ -92,7 +92,7 @@ Keep an offline backup and never commit the private key. Each build checks that 
 
 ### Checking a release
 
-The workflow attaches VM screenshots and diagnostics to the run. It checks password login and lock/unlock in Plasma and niri, Noctalia startup, KWallet availability, Brave startup, Nix store writes through the daemon (offline, without SELinux denials), and whether the Plasma and niri portals advertise screen capture. It does not check saved-login reuse or actual video frames. For those, test **Plasma and one Noctalia session** in a disposable VM:
+The workflow attaches VM screenshots and diagnostics to the run. It checks password login and lock/unlock in Plasma and niri, Noctalia startup, KWallet availability, Brave startup, Nix store writes and sandboxed builds through the daemon (offline, without SELinux denials), and whether the Plasma and niri portals advertise screen capture. It does not check saved-login reuse or actual video frames. For those, test **Plasma and one Noctalia session** in a disposable VM:
 
 1. Sign in from the login screen with a password. Lock, then unlock with that password.
 2. Save a dummy website login in Brave, then sign out and sign into the other session. Confirm Brave can still use the saved login without opening a different KWallet.
@@ -155,7 +155,7 @@ nix shell nixpkgs#cowsay        # try something without installing it
 nix-collect-garbage -d          # free space in /var/lib/nix
 ```
 
-The classic commands (`nix-env`, `nix-shell`, `nix-build`) are included too. SELinux stays enforcing. A one-line module in [`files/nix/`](./files/nix/) labels the daemon's socket; store files carry the `/var/lib` label rather than Nix-specific ones.
+The classic commands (`nix-env`, `nix-shell`, `nix-build`) are included too. SELinux stays enforcing. A one-line module in [`files/nix/`](./files/nix/) labels the daemon's socket; store files carry the `/var/lib` label rather than Nix-specific ones. Graphical apps that need OpenGL or Vulkan can't find the host's GPU drivers, which is a general Nix limitation outside NixOS; install those from Fedora or Flathub instead.
 
 ## Extra apps
 

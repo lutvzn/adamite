@@ -184,6 +184,32 @@ RUN --mount=type=bind,source=.github/scripts/image-packages.sh,target=/tmp/image
     --mount=type=bind,source=keys,target=/run/adamite-keys \
     bash /tmp/image-packages.sh install ffmpeg
 
+# Bitmap Noto Color Emoji and JetBrains Mono Nerd Font (Mono, four styles). Neither is in
+# Fedora, whose emoji font is the vector (COLRv1) one that foot can't draw, so both come
+# from pinned upstream releases checked by sha256.
+# The bitmap font has the same family name as Fedora's, which Anatase ships, so a
+# fontconfig rule hides Fedora's file. The checks fail the build if either font loses.
+COPY files/fontconfig/50-adamite-bitmap-emoji.conf /etc/fonts/conf.d/
+RUN emoji=https://raw.githubusercontent.com/googlefonts/noto-emoji/v2026-09-24-unicode18_0/2D/fonts && \
+    nerd=https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/JetBrainsMono.tar.xz && \
+    e=/usr/share/fonts/adamite/noto-color-emoji && j=/usr/share/fonts/adamite/jetbrains-mono-nerd && \
+    mkdir -p "$e" "$j" && \
+    curl -fsSLo "$e/NotoColorEmoji.ttf" "$emoji/NotoColorEmoji.ttf" && \
+    curl -fsSLo "$e/LICENSE" "$emoji/LICENSE" && \
+    curl -fsSLo /tmp/nerd.tar.xz "$nerd" && \
+    printf '%s  %s\n' \
+        15671215ab769fdc7162a045d56fd7d7e477c51b04e6b3c761d914d8fdd6cc44 "$e/NotoColorEmoji.ttf" \
+        6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2 "$e/LICENSE" \
+        04d5e8f903693f9dd13e16f867e994834e681eb3c72c0d337a770dcda09010cf /tmp/nerd.tar.xz | \
+        sha256sum -c --quiet && \
+    tar -xJf /tmp/nerd.tar.xz -C "$j" OFL.txt \
+        JetBrainsMonoNerdFontMono-Regular.ttf JetBrainsMonoNerdFontMono-Bold.ttf \
+        JetBrainsMonoNerdFontMono-Italic.ttf JetBrainsMonoNerdFontMono-BoldItalic.ttf && \
+    rm /tmp/nerd.tar.xz && \
+    fc-cache -f && \
+    test "$(fc-match -f '%{file}' emoji)" = "$e/NotoColorEmoji.ttf" && \
+    test "$(fc-match -f '%{file}' 'JetBrainsMono Nerd Font Mono')" = "$j/JetBrainsMonoNerdFontMono-Regular.ttf"
+
 # Adamite's bipyramid logo in place of Anatase's: icons, Plasma splash, Plymouth, Steam's
 # update screen and Fastfetch. The files keep Anatase's names, so everything that looks
 # them up, including LOGO= in os-release, works unchanged. The initramfs isn't rebuilt, so
